@@ -1,4 +1,3 @@
- 
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -24,7 +23,7 @@
     <link rel="stylesheet" href="../css/common.css">
 
     <!-- チャット専用CSS -->
-    <link rel="stylesheet" href="../css/chat.css">
+    <link rel="stylesheet" href="../css/chat.css?v=icon1">
 
     <!-- Bootstrap JavaScript -->
     <script
@@ -36,7 +35,7 @@
     <script src="../js/common.js" defer></script>
 
     <!-- チャット専用JavaScript -->
-    <script src="../js/chat.js" defer></script>
+    <script src="../js/chat.js?v=icon1" defer></script>
 
 </head>
 
@@ -113,12 +112,22 @@
 
                         <div class="conversation-title-area">
 
-                            <div class="chat-avatar">
+                            <div
+                                id="conversationAvatar"
+                                class="chat-avatar"
+                            >
 
                                 <i
                                     id="conversationIcon"
                                     class="bi bi-person-fill"
                                 ></i>
+
+                                <img
+                                    id="conversationIconImage"
+                                    class="chat-avatar-image"
+                                    alt="チャットアイコン"
+                                    hidden
+                                >
 
                             </div>
 
@@ -357,12 +366,22 @@
 
                     <div class="chat-group-info">
 
-                        <div class="chat-avatar large">
+                        <div
+                            id="infoChatAvatar"
+                            class="chat-avatar large"
+                        >
 
                             <i
                                 id="infoChatIcon"
                                 class="bi bi-person-fill"
                             ></i>
+
+                            <img
+                                id="infoChatIconImage"
+                                class="chat-avatar-image"
+                                alt="グループアイコン"
+                                hidden
+                            >
 
                         </div>
 
@@ -555,9 +574,348 @@
 
                         </div>
 
-                        <!-- グループチャット名 -->
+                        <!-- =========================
+                             グループチャット設定
+                        ========================= -->
 
                         <div id="groupChatFields" hidden>
+
+                            <!-- グループアイコン設定 -->
+
+                            <fieldset
+                                id="newChatIconSettings"
+                                class="chat-icon-settings mb-3"
+                                disabled
+                            >
+
+                                <legend class="form-label">
+                                    グループアイコン
+                                </legend>
+
+                                <!-- プレビュー -->
+
+                                <div class="chat-icon-preview-area">
+
+                                    <div
+                                        id="newChatIconPreview"
+                                        class="chat-avatar chat-icon-preview"
+                                    >
+
+                                        <i
+                                            id="newChatIconPreviewIcon"
+                                            class="bi bi-people-fill"
+                                        ></i>
+
+                                        <img
+                                            id="newChatIconPreviewImage"
+                                            class="chat-avatar-image"
+                                            alt="アイコンプレビュー"
+                                            hidden
+                                        >
+
+                                    </div>
+
+                                    <p class="chat-icon-preview-label">
+                                        アイコンプレビュー
+                                    </p>
+
+                                </div>
+
+                                <!-- アイコン設定方法 -->
+
+                                <div class="chat-icon-type-options mb-3">
+
+                                    <div class="form-check">
+
+                                        <input
+                                            type="radio"
+                                            class="form-check-input"
+                                            name="newChatIconType"
+                                            id="newChatIconDefaultType"
+                                            value="default"
+                                            checked
+                                        >
+
+                                        <label
+                                            class="form-check-label"
+                                            for="newChatIconDefaultType"
+                                        >
+                                            デフォルト
+                                        </label>
+
+                                    </div>
+
+                                    <div class="form-check">
+
+                                        <input
+                                            type="radio"
+                                            class="form-check-input"
+                                            name="newChatIconType"
+                                            id="newChatIconPresetType"
+                                            value="preset"
+                                        >
+
+                                        <label
+                                            class="form-check-label"
+                                            for="newChatIconPresetType"
+                                        >
+                                            アイコン
+                                        </label>
+
+                                    </div>
+
+                                    <div class="form-check">
+
+                                        <input
+                                            type="radio"
+                                            class="form-check-input"
+                                            name="newChatIconType"
+                                            id="newChatIconImageType"
+                                            value="image"
+                                        >
+
+                                        <label
+                                            class="form-check-label"
+                                            for="newChatIconImageType"
+                                        >
+                                            画像
+                                        </label>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- 選択式アイコン -->
+
+                                <div id="newChatIconPreset" hidden>
+
+                                    <div
+                                        class="chat-icon-grid"
+                                        id="newChatIconGrid"
+                                        role="group"
+                                        aria-label="アイコン選択"
+                                    >
+
+                                        <button type="button" class="chat-icon-option" data-icon="people-fill" aria-label="people-fill" aria-pressed="true">
+                                            <i class="bi bi-people-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="person-fill" aria-label="person-fill" aria-pressed="false">
+                                            <i class="bi bi-person-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="person-workspace" aria-label="person-workspace" aria-pressed="false">
+                                            <i class="bi bi-person-workspace"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="code-slash" aria-label="code-slash" aria-pressed="false">
+                                            <i class="bi bi-code-slash"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="code-square" aria-label="code-square" aria-pressed="false">
+                                            <i class="bi bi-code-square"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="laptop" aria-label="laptop" aria-pressed="false">
+                                            <i class="bi bi-laptop"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="pc-display" aria-label="pc-display" aria-pressed="false">
+                                            <i class="bi bi-pc-display"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="display" aria-label="display" aria-pressed="false">
+                                            <i class="bi bi-display"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="briefcase-fill" aria-label="briefcase-fill" aria-pressed="false">
+                                            <i class="bi bi-briefcase-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="building" aria-label="building" aria-pressed="false">
+                                            <i class="bi bi-building"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="calendar-event-fill" aria-label="calendar-event-fill" aria-pressed="false">
+                                            <i class="bi bi-calendar-event-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="calendar-check-fill" aria-label="calendar-check-fill" aria-pressed="false">
+                                            <i class="bi bi-calendar-check-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="chat-dots-fill" aria-label="chat-dots-fill" aria-pressed="false">
+                                            <i class="bi bi-chat-dots-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="chat-left-text-fill" aria-label="chat-left-text-fill" aria-pressed="false">
+                                            <i class="bi bi-chat-left-text-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="star-fill" aria-label="star-fill" aria-pressed="false">
+                                            <i class="bi bi-star-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="heart-fill" aria-label="heart-fill" aria-pressed="false">
+                                            <i class="bi bi-heart-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="cup-hot-fill" aria-label="cup-hot-fill" aria-pressed="false">
+                                            <i class="bi bi-cup-hot-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="gear-fill" aria-label="gear-fill" aria-pressed="false">
+                                            <i class="bi bi-gear-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="flag-fill" aria-label="flag-fill" aria-pressed="false">
+                                            <i class="bi bi-flag-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="book-fill" aria-label="book-fill" aria-pressed="false">
+                                            <i class="bi bi-book-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="mortarboard-fill" aria-label="mortarboard-fill" aria-pressed="false">
+                                            <i class="bi bi-mortarboard-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="lightbulb-fill" aria-label="lightbulb-fill" aria-pressed="false">
+                                            <i class="bi bi-lightbulb-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="clipboard-check-fill" aria-label="clipboard-check-fill" aria-pressed="false">
+                                            <i class="bi bi-clipboard-check-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="check-circle-fill" aria-label="check-circle-fill" aria-pressed="false">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="diagram-3-fill" aria-label="diagram-3-fill" aria-pressed="false">
+                                            <i class="bi bi-diagram-3-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="globe" aria-label="globe" aria-pressed="false">
+                                            <i class="bi bi-globe"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="rocket-takeoff-fill" aria-label="rocket-takeoff-fill" aria-pressed="false">
+                                            <i class="bi bi-rocket-takeoff-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="palette-fill" aria-label="palette-fill" aria-pressed="false">
+                                            <i class="bi bi-palette-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="music-note-beamed" aria-label="music-note-beamed" aria-pressed="false">
+                                            <i class="bi bi-music-note-beamed"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="camera-fill" aria-label="camera-fill" aria-pressed="false">
+                                            <i class="bi bi-camera-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="image-fill" aria-label="image-fill" aria-pressed="false">
+                                            <i class="bi bi-image-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="bell-fill" aria-label="bell-fill" aria-pressed="false">
+                                            <i class="bi bi-bell-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="folder-fill" aria-label="folder-fill" aria-pressed="false">
+                                            <i class="bi bi-folder-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="shield-fill" aria-label="shield-fill" aria-pressed="false">
+                                            <i class="bi bi-shield-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="tools" aria-label="tools" aria-pressed="false">
+                                            <i class="bi bi-tools"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="trophy-fill" aria-label="trophy-fill" aria-pressed="false">
+                                            <i class="bi bi-trophy-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="house-fill" aria-label="house-fill" aria-pressed="false">
+                                            <i class="bi bi-house-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="clock-fill" aria-label="clock-fill" aria-pressed="false">
+                                            <i class="bi bi-clock-fill"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="graph-up" aria-label="graph-up" aria-pressed="false">
+                                            <i class="bi bi-graph-up"></i>
+                                        </button>
+
+                                        <button type="button" class="chat-icon-option" data-icon="kanban-fill" aria-label="kanban-fill" aria-pressed="false">
+                                            <i class="bi bi-kanban-fill"></i>
+                                        </button>
+
+                                    </div>
+
+                                    <input
+                                        type="hidden"
+                                        id="newChatIconName"
+                                        value="people-fill"
+                                    >
+
+                                    <!-- 背景色 -->
+
+                                    <label
+                                        for="newChatIconColor"
+                                        class="form-label mt-2"
+                                    >
+                                        背景色
+                                    </label>
+
+                                    <input
+                                        type="color"
+                                        id="newChatIconColor"
+                                        class="form-control form-control-color"
+                                        value="#5085c5"
+                                    >
+
+                                </div>
+
+                                <!-- 画像アップロード -->
+
+                                <div id="newChatIconImage" hidden>
+
+                                    <label
+                                        for="newChatIconFile"
+                                        class="form-label"
+                                    >
+                                        画像を選択
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="newChatIconFile"
+                                        class="form-control"
+                                        accept="image/jpeg,image/png,image/webp"
+                                    >
+
+                                    <div class="form-text">
+                                        JPG・PNG・WebP、5MB以内、縦横4096px以内
+                                    </div>
+
+                                </div>
+
+                                <div
+                                    id="newChatIconError"
+                                    class="text-danger small mt-2"
+                                    role="alert"
+                                    hidden
+                                ></div>
+
+                            </fieldset>
+
+                            <!-- グループ名 -->
 
                             <div class="mb-3">
 
@@ -578,6 +936,8 @@
                                 >
 
                             </div>
+
+                            <!-- グループ説明 -->
 
                             <div class="mb-3">
 
@@ -689,7 +1049,7 @@
         aria-hidden="true"
     >
 
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
 
             <div class="modal-content">
 
@@ -715,6 +1075,349 @@
 
                     <div class="modal-body">
 
+                        <!-- =========================
+                             グループアイコン編集
+                        ========================= -->
+
+                        <fieldset
+                            id="editChatIconSettings"
+                            class="chat-icon-settings mb-3"
+                            disabled
+                        >
+
+                            <legend class="form-label">
+                                グループアイコン
+                            </legend>
+
+                            <!-- アイコンプレビュー -->
+
+                            <div class="chat-icon-preview-area">
+
+                                <div
+                                    id="editChatIconPreview"
+                                    class="chat-avatar chat-icon-preview"
+                                >
+
+                                    <i
+                                        id="editChatIconPreviewIcon"
+                                        class="bi bi-people-fill"
+                                    ></i>
+
+                                    <img
+                                        id="editChatIconPreviewImage"
+                                        class="chat-avatar-image"
+                                        alt="アイコンプレビュー"
+                                        hidden
+                                    >
+
+                                </div>
+
+                                <p class="chat-icon-preview-label">
+                                    アイコンプレビュー
+                                </p>
+
+                            </div>
+
+                            <!-- アイコン設定方法 -->
+
+                            <div class="chat-icon-type-options mb-3">
+
+                                <div class="form-check">
+
+                                    <input
+                                        type="radio"
+                                        class="form-check-input"
+                                        name="editChatIconType"
+                                        id="editChatIconDefaultType"
+                                        value="default"
+                                        checked
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="editChatIconDefaultType"
+                                    >
+                                        デフォルト
+                                    </label>
+
+                                </div>
+
+                                <div class="form-check">
+
+                                    <input
+                                        type="radio"
+                                        class="form-check-input"
+                                        name="editChatIconType"
+                                        id="editChatIconPresetType"
+                                        value="preset"
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="editChatIconPresetType"
+                                    >
+                                        アイコン
+                                    </label>
+
+                                </div>
+
+                                <div class="form-check">
+
+                                    <input
+                                        type="radio"
+                                        class="form-check-input"
+                                        name="editChatIconType"
+                                        id="editChatIconImageType"
+                                        value="image"
+                                    >
+
+                                    <label
+                                        class="form-check-label"
+                                        for="editChatIconImageType"
+                                    >
+                                        画像
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <!-- 選択式アイコン -->
+
+                            <div id="editChatIconPreset" hidden>
+
+                                <div
+                                    class="chat-icon-grid"
+                                    id="editChatIconGrid"
+                                    role="group"
+                                    aria-label="アイコン選択"
+                                >
+
+                                    <button type="button" class="chat-icon-option" data-icon="people-fill" aria-label="people-fill" aria-pressed="true">
+                                        <i class="bi bi-people-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="person-fill" aria-label="person-fill" aria-pressed="false">
+                                        <i class="bi bi-person-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="person-workspace" aria-label="person-workspace" aria-pressed="false">
+                                        <i class="bi bi-person-workspace"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="code-slash" aria-label="code-slash" aria-pressed="false">
+                                        <i class="bi bi-code-slash"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="code-square" aria-label="code-square" aria-pressed="false">
+                                        <i class="bi bi-code-square"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="laptop" aria-label="laptop" aria-pressed="false">
+                                        <i class="bi bi-laptop"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="pc-display" aria-label="pc-display" aria-pressed="false">
+                                        <i class="bi bi-pc-display"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="display" aria-label="display" aria-pressed="false">
+                                        <i class="bi bi-display"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="briefcase-fill" aria-label="briefcase-fill" aria-pressed="false">
+                                        <i class="bi bi-briefcase-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="building" aria-label="building" aria-pressed="false">
+                                        <i class="bi bi-building"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="calendar-event-fill" aria-label="calendar-event-fill" aria-pressed="false">
+                                        <i class="bi bi-calendar-event-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="calendar-check-fill" aria-label="calendar-check-fill" aria-pressed="false">
+                                        <i class="bi bi-calendar-check-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="chat-dots-fill" aria-label="chat-dots-fill" aria-pressed="false">
+                                        <i class="bi bi-chat-dots-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="chat-left-text-fill" aria-label="chat-left-text-fill" aria-pressed="false">
+                                        <i class="bi bi-chat-left-text-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="star-fill" aria-label="star-fill" aria-pressed="false">
+                                        <i class="bi bi-star-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="heart-fill" aria-label="heart-fill" aria-pressed="false">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="cup-hot-fill" aria-label="cup-hot-fill" aria-pressed="false">
+                                        <i class="bi bi-cup-hot-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="gear-fill" aria-label="gear-fill" aria-pressed="false">
+                                        <i class="bi bi-gear-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="flag-fill" aria-label="flag-fill" aria-pressed="false">
+                                        <i class="bi bi-flag-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="book-fill" aria-label="book-fill" aria-pressed="false">
+                                        <i class="bi bi-book-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="mortarboard-fill" aria-label="mortarboard-fill" aria-pressed="false">
+                                        <i class="bi bi-mortarboard-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="lightbulb-fill" aria-label="lightbulb-fill" aria-pressed="false">
+                                        <i class="bi bi-lightbulb-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="clipboard-check-fill" aria-label="clipboard-check-fill" aria-pressed="false">
+                                        <i class="bi bi-clipboard-check-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="check-circle-fill" aria-label="check-circle-fill" aria-pressed="false">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="diagram-3-fill" aria-label="diagram-3-fill" aria-pressed="false">
+                                        <i class="bi bi-diagram-3-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="globe" aria-label="globe" aria-pressed="false">
+                                        <i class="bi bi-globe"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="rocket-takeoff-fill" aria-label="rocket-takeoff-fill" aria-pressed="false">
+                                        <i class="bi bi-rocket-takeoff-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="palette-fill" aria-label="palette-fill" aria-pressed="false">
+                                        <i class="bi bi-palette-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="music-note-beamed" aria-label="music-note-beamed" aria-pressed="false">
+                                        <i class="bi bi-music-note-beamed"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="camera-fill" aria-label="camera-fill" aria-pressed="false">
+                                        <i class="bi bi-camera-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="image-fill" aria-label="image-fill" aria-pressed="false">
+                                        <i class="bi bi-image-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="bell-fill" aria-label="bell-fill" aria-pressed="false">
+                                        <i class="bi bi-bell-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="folder-fill" aria-label="folder-fill" aria-pressed="false">
+                                        <i class="bi bi-folder-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="shield-fill" aria-label="shield-fill" aria-pressed="false">
+                                        <i class="bi bi-shield-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="tools" aria-label="tools" aria-pressed="false">
+                                        <i class="bi bi-tools"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="trophy-fill" aria-label="trophy-fill" aria-pressed="false">
+                                        <i class="bi bi-trophy-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="house-fill" aria-label="house-fill" aria-pressed="false">
+                                        <i class="bi bi-house-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="clock-fill" aria-label="clock-fill" aria-pressed="false">
+                                        <i class="bi bi-clock-fill"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="graph-up" aria-label="graph-up" aria-pressed="false">
+                                        <i class="bi bi-graph-up"></i>
+                                    </button>
+
+                                    <button type="button" class="chat-icon-option" data-icon="kanban-fill" aria-label="kanban-fill" aria-pressed="false">
+                                        <i class="bi bi-kanban-fill"></i>
+                                    </button>
+
+                                </div>
+
+                                <input
+                                    type="hidden"
+                                    id="editChatIconName"
+                                    value="people-fill"
+                                >
+
+                                <!-- 背景色 -->
+
+                                <label
+                                    for="editChatIconColor"
+                                    class="form-label mt-2"
+                                >
+                                    背景色
+                                </label>
+
+                                <input
+                                    type="color"
+                                    id="editChatIconColor"
+                                    class="form-control form-control-color"
+                                    value="#5085c5"
+                                >
+
+                            </div>
+
+                            <!-- 画像アップロード -->
+
+                            <div id="editChatIconImage" hidden>
+
+                                <label
+                                    for="editChatIconFile"
+                                    class="form-label"
+                                >
+                                    画像を選択
+                                </label>
+
+                                <input
+                                    type="file"
+                                    id="editChatIconFile"
+                                    class="form-control"
+                                    accept="image/jpeg,image/png,image/webp"
+                                >
+
+                                <div class="form-text">
+                                    JPG・PNG・WebP、5MB以内、縦横4096px以内
+                                </div>
+
+                                <div class="form-text">
+                                    新しい画像を選択しない場合は、現在の画像を使用します。
+                                </div>
+
+                            </div>
+
+                            <div
+                                id="editChatIconError"
+                                class="text-danger small mt-2"
+                                role="alert"
+                                hidden
+                            ></div>
+
+                        </fieldset>
+
+                        <!-- グループ名 -->
+
                         <div class="mb-3">
 
                             <label
@@ -733,6 +1436,8 @@
                             >
 
                         </div>
+
+                        <!-- グループ説明 -->
 
                         <div class="mb-3">
 

@@ -2434,3 +2434,1052 @@
     }
 
 }
+/* ========================================
+   グループチャットアイコン設定
+======================================== */
+
+.chat-icon-settings {
+    min-width: 0;
+    width: 100%;
+
+    margin: 0;
+    padding: 16px;
+
+    background-color: #ffffff;
+    border: 1px solid var(--chat-border);
+    border-radius: 8px;
+}
+
+.chat-icon-settings legend {
+    float: none;
+
+    width: auto;
+
+    margin: 0;
+    padding: 0 6px;
+
+    color: var(--chat-text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* ========================================
+   アイコン画像共通
+======================================== */
+
+.chat-avatar {
+    position: relative;
+
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.chat-avatar .chat-avatar-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+.chat-avatar .chat-avatar-image[hidden],
+.chat-avatar i[hidden] {
+    display: none !important;
+}
+
+.chat-avatar > i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    line-height: 1;
+}
+
+
+/* ========================================
+   カスタムアイコン表示
+======================================== */
+
+.chat-avatar.custom-icon,
+.chat-avatar.has-custom-icon,
+.chat-avatar[data-icon-type="preset"] {
+    background-color: var(
+        --chat-icon-color,
+        #5085c5
+    );
+
+    color: #ffffff;
+}
+
+.chat-avatar.image-icon,
+.chat-avatar.has-image,
+.chat-avatar[data-icon-type="image"] {
+    background-color: #edf0f5;
+}
+
+.chat-avatar[data-icon-type="default"] {
+    background-color: #e1edff;
+    color: #3979c5;
+}
+
+
+/* ========================================
+   チャット一覧のアイコン
+======================================== */
+
+.chat-item .chat-avatar {
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    font-size: 21px;
+}
+
+.chat-item .chat-avatar img {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+}
+
+
+/* ========================================
+   チャット中央上部のアイコン
+======================================== */
+
+#conversationAvatar {
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    font-size: 23px;
+}
+
+#conversationIconImage {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+}
+
+
+/* ========================================
+   チャット情報パネルのアイコン
+======================================== */
+
+#infoChatAvatar {
+    flex-shrink: 0;
+
+    width: 76px;
+    height: 76px;
+
+    font-size: 37px;
+}
+
+#infoChatIconImage {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+}
+
+
+/* ========================================
+   アイコンプレビュー領域
+======================================== */
+
+.chat-icon-preview-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    margin-bottom: 16px;
+    padding: 20px 12px;
+
+    background-color: #f5f8fc;
+    border: 1px solid #e5ebf4;
+    border-radius: 8px;
+}
+
+
+/* ========================================
+   アイコンプレビュー本体
+======================================== */
+
+.chat-avatar.chat-icon-preview {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 88px;
+    height: 88px;
+
+    margin: 0;
+
+    background-color: #e1edff;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+
+    color: #3979c5;
+    font-size: 42px;
+
+    box-shadow: 0 3px 12px rgba(
+        30,
+        50,
+        80,
+        0.12
+    );
+
+    overflow: hidden;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s,
+        box-shadow 0.2s;
+}
+
+.chat-avatar.chat-icon-preview[data-icon-type="preset"],
+.chat-avatar.chat-icon-preview.custom-icon,
+.chat-avatar.chat-icon-preview.has-custom-icon {
+    background-color: var(
+        --chat-icon-color,
+        #5085c5
+    );
+
+    color: #ffffff;
+}
+
+.chat-avatar.chat-icon-preview[data-icon-type="image"],
+.chat-avatar.chat-icon-preview.image-icon,
+.chat-avatar.chat-icon-preview.has-image {
+    background-color: #edf0f5;
+}
+
+.chat-avatar.chat-icon-preview i {
+    line-height: 1;
+}
+
+.chat-avatar.chat-icon-preview img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* ========================================
+   プレビュー説明
+======================================== */
+
+.chat-icon-preview-label {
+    margin: 0;
+
+    color: var(--chat-muted);
+    font-size: 12px;
+    font-weight: 500;
+
+    text-align: center;
+}
+
+
+/* ========================================
+   アイコン設定方法の選択
+======================================== */
+
+.chat-icon-type-options {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+
+    width: 100%;
+}
+
+.chat-icon-type-options .form-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    min-width: 0;
+    min-height: 44px;
+
+    margin: 0;
+    padding: 10px 6px;
+
+    background-color: #ffffff;
+    border: 1px solid var(--chat-border);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.chat-icon-type-options .form-check:hover {
+    background-color: #f5f8fc;
+    border-color: #b6cbea;
+}
+
+.chat-icon-type-options .form-check:has(
+    .form-check-input:checked
+) {
+    background-color: #edf5ff;
+    border-color: #86b7fe;
+}
+
+.chat-icon-type-options .form-check-input {
+    flex-shrink: 0;
+
+    width: 15px;
+    height: 15px;
+
+    margin: 0;
+
+    cursor: pointer;
+}
+
+.chat-icon-type-options .form-check-label {
+    color: var(--chat-text);
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+}
+
+.chat-icon-type-options .form-check:has(
+    .form-check-input:checked
+) .form-check-label {
+    color: var(--chat-primary);
+    font-weight: 600;
+}
+
+
+/* ========================================
+   選択式アイコン設定領域
+======================================== */
+
+#newChatIconPreset,
+#editChatIconPreset {
+    min-width: 0;
+    width: 100%;
+
+    margin-top: 12px;
+}
+
+
+/* ========================================
+   アイコン一覧グリッド
+======================================== */
+
+.chat-icon-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(8, minmax(0, 1fr));
+
+    gap: 6px;
+
+    width: 100%;
+
+    max-height: 280px;
+
+    padding: 8px;
+
+    background-color: #f8faff;
+    border: 1px solid var(--chat-border);
+    border-radius: 8px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+
+/* ========================================
+   アイコン選択ボタン
+======================================== */
+
+.chat-icon-option {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+
+    aspect-ratio: 1 / 1;
+
+    padding: 0;
+
+    background-color: #ffffff;
+    border: 1px solid #dce3ed;
+    border-radius: 7px;
+
+    color: #65758b;
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s,
+        border-color 0.15s,
+        color 0.15s,
+        box-shadow 0.15s;
+}
+
+.chat-icon-option i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    line-height: 1;
+
+    pointer-events: none;
+}
+
+
+/* ========================================
+   アイコン選択ボタン ホバー
+======================================== */
+
+.chat-icon-option:hover:not(:disabled) {
+    background-color: #edf5ff;
+    border-color: #86b7fe;
+
+    color: var(--chat-primary);
+
+    box-shadow: 0 2px 5px rgba(
+        13,
+        110,
+        253,
+        0.08
+    );
+}
+
+
+/* ========================================
+   選択中のアイコン
+======================================== */
+
+.chat-icon-option.selected,
+.chat-icon-option.active,
+.chat-icon-option[aria-pressed="true"] {
+    background-color: var(--chat-primary);
+    border-color: var(--chat-primary);
+
+    color: #ffffff;
+
+    box-shadow: 0 2px 6px rgba(
+        13,
+        110,
+        253,
+        0.2
+    );
+}
+
+.chat-icon-option.selected:hover:not(:disabled),
+.chat-icon-option.active:hover:not(:disabled),
+.chat-icon-option[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--chat-primary-hover);
+    border-color: var(--chat-primary-hover);
+
+    color: #ffffff;
+}
+
+
+/* ========================================
+   アイコン選択ボタン フォーカス
+======================================== */
+
+.chat-icon-option:focus-visible {
+    outline: 2px solid #86b7fe;
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   アイコン選択ボタン 無効時
+======================================== */
+
+.chat-icon-option:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   アイコン一覧のスクロールバー
+======================================== */
+
+.chat-icon-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-icon-grid::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 10px;
+}
+
+.chat-icon-grid::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+
+/* ========================================
+   アイコン背景色の選択
+======================================== */
+
+#newChatIconColor,
+#editChatIconColor {
+    display: block;
+
+    width: 64px;
+    height: 40px;
+
+    min-height: 40px;
+
+    padding: 4px;
+
+    background-color: #ffffff;
+    border: 1px solid var(--chat-border);
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+#newChatIconColor:hover,
+#editChatIconColor:hover {
+    border-color: #86b7fe;
+}
+
+#newChatIconColor:focus,
+#editChatIconColor:focus {
+    border-color: #86b7fe;
+
+    box-shadow: 0 0 0 3px rgba(
+        13,
+        110,
+        253,
+        0.1
+    );
+}
+
+
+/* ========================================
+   Chrome・Edge用カラーピッカー
+======================================== */
+
+#newChatIconColor::-webkit-color-swatch-wrapper,
+#editChatIconColor::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+#newChatIconColor::-webkit-color-swatch,
+#editChatIconColor::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+
+/* ========================================
+   Firefox用カラーピッカー
+======================================== */
+
+#newChatIconColor::-moz-color-swatch,
+#editChatIconColor::-moz-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+
+/* ========================================
+   カラーピッカー 無効時
+======================================== */
+
+#newChatIconColor:disabled,
+#editChatIconColor:disabled {
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   アイコン画像アップロード領域
+======================================== */
+
+#newChatIconImage,
+#editChatIconImage {
+    min-width: 0;
+    width: 100%;
+
+    margin-top: 12px;
+    padding: 12px;
+
+    background-color: #f8faff;
+    border: 1px dashed #b8c9df;
+    border-radius: 8px;
+}
+
+
+/* ========================================
+   アイコン画像ファイル選択
+======================================== */
+
+#newChatIconFile,
+#editChatIconFile {
+    width: 100%;
+    min-width: 0;
+
+    background-color: #ffffff;
+    border: 1px solid var(--chat-border);
+    border-radius: 6px;
+
+    color: var(--chat-text);
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+#newChatIconFile::file-selector-button,
+#editChatIconFile::file-selector-button {
+    background-color: #edf3fc;
+
+    color: #3979c5;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+#newChatIconFile:hover::file-selector-button,
+#editChatIconFile:hover::file-selector-button {
+    background-color: #dcecff;
+}
+
+#newChatIconFile:disabled,
+#editChatIconFile:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   アイコン画像アップロード説明
+======================================== */
+
+#newChatIconImage .form-text,
+#editChatIconImage .form-text {
+    margin-top: 8px;
+
+    color: var(--chat-muted);
+    font-size: 11px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   アイコン設定エラーメッセージ
+======================================== */
+
+#newChatIconError,
+#editChatIconError {
+    margin-top: 10px;
+
+    padding: 9px 11px;
+
+    background-color: #fff1f2;
+    border: 1px solid #f5c2c7;
+    border-radius: 6px;
+
+    color: #dc3545;
+    font-size: 12px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   アイコン設定欄 無効時
+======================================== */
+
+.chat-icon-settings:disabled {
+    opacity: 0.65;
+}
+
+.chat-icon-settings:disabled
+.chat-icon-option,
+
+.chat-icon-settings:disabled
+.form-check-input,
+
+.chat-icon-settings:disabled
+.form-check-label,
+
+.chat-icon-settings:disabled
+input[type="color"],
+
+.chat-icon-settings:disabled
+input[type="file"] {
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   アイコン対応モーダルの横幅
+======================================== */
+
+#newChatModal .modal-dialog,
+#editChatModal .modal-dialog {
+    --bs-modal-width: 560px;
+}
+
+
+/* ========================================
+   アイコン対応モーダルの高さ
+======================================== */
+
+#newChatModal .modal-content,
+#editChatModal .modal-content {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+
+    max-height: calc(100dvh - 56px);
+
+    overflow: hidden;
+}
+
+
+/* ========================================
+   モーダル内フォーム
+======================================== */
+
+#newChatForm,
+#editChatForm {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+
+/* ========================================
+   モーダルのヘッダー・フッター固定
+======================================== */
+
+#newChatModal .modal-header,
+#editChatModal .modal-header,
+#newChatModal .modal-footer,
+#editChatModal .modal-footer {
+    flex-shrink: 0;
+
+    background-color: #ffffff;
+}
+
+
+/* ========================================
+   モーダル中央部分のみスクロール
+======================================== */
+
+#newChatModal .modal-body,
+#editChatModal .modal-body {
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+#newChatModal .modal-body::-webkit-scrollbar,
+#editChatModal .modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+#newChatModal .modal-body::-webkit-scrollbar-thumb,
+#editChatModal .modal-body::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 10px;
+}
+
+
+/* ========================================
+   グループチャット入力欄調整
+======================================== */
+
+#groupChatFields {
+    min-width: 0;
+}
+
+#groupChatFields .chat-icon-settings {
+    background-color: #ffffff;
+}
+
+#newChatName,
+#editChatName {
+    min-width: 0;
+    width: 100%;
+}
+
+#newChatDescription,
+#editChatDescription {
+    min-width: 0;
+    width: 100%;
+
+    min-height: 90px;
+
+    resize: vertical;
+}
+
+
+/* ========================================
+   画面幅1200px以下
+======================================== */
+
+@media (max-width: 1200px) {
+
+    .chat-item .chat-avatar {
+        width: 36px;
+        height: 36px;
+
+        font-size: 18px;
+    }
+
+    #conversationAvatar {
+        width: 40px;
+        height: 40px;
+
+        font-size: 21px;
+    }
+
+}
+
+
+/* ========================================
+   画面の高さ800px以下
+======================================== */
+
+@media (max-height: 800px) {
+
+    .chat-icon-preview-area {
+        margin-bottom: 12px;
+        padding: 12px;
+    }
+
+    .chat-avatar.chat-icon-preview {
+        width: 72px;
+        height: 72px;
+
+        font-size: 35px;
+    }
+
+    .chat-icon-grid {
+        max-height: 220px;
+    }
+
+    #newChatUserList,
+    #addMemberUserList {
+        max-height: 160px;
+    }
+
+}
+
+
+/* ========================================
+   スマートフォン対応
+======================================== */
+
+@media (max-width: 576px) {
+
+    #newChatModal .modal-dialog,
+    #editChatModal .modal-dialog {
+        max-height: calc(100dvh - 16px);
+    }
+
+    #newChatModal .modal-content,
+    #editChatModal .modal-content {
+        max-height: calc(100dvh - 16px);
+    }
+
+    .chat-icon-settings {
+        padding: 12px;
+    }
+
+    .chat-icon-preview-area {
+        padding: 12px 8px;
+    }
+
+    .chat-avatar.chat-icon-preview {
+        width: 72px;
+        height: 72px;
+
+        font-size: 35px;
+    }
+
+    .chat-icon-type-options {
+        gap: 5px;
+    }
+
+    .chat-icon-type-options .form-check {
+        min-height: 40px;
+
+        gap: 4px;
+
+        padding: 8px 4px;
+    }
+
+    .chat-icon-type-options .form-check-label {
+        font-size: 11px;
+    }
+
+    .chat-icon-type-options .form-check-input {
+        width: 13px;
+        height: 13px;
+    }
+
+    .chat-icon-grid {
+        grid-template-columns:
+            repeat(6, minmax(0, 1fr));
+
+        gap: 5px;
+
+        max-height: 240px;
+
+        padding: 6px;
+    }
+
+    .chat-icon-option {
+        font-size: 19px;
+    }
+
+    #conversationAvatar {
+        width: 36px;
+        height: 36px;
+
+        font-size: 19px;
+    }
+
+    #infoChatAvatar {
+        width: 68px;
+        height: 68px;
+
+        font-size: 33px;
+    }
+
+    #groupChatFields {
+        padding: 10px;
+    }
+
+}
+
+
+/* ========================================
+   画面幅360px以下
+======================================== */
+
+@media (max-width: 360px) {
+
+    .chat-icon-grid {
+        grid-template-columns:
+            repeat(5, minmax(0, 1fr));
+    }
+
+    .chat-icon-type-options {
+        grid-template-columns:
+            minmax(0, 1fr);
+    }
+
+    .chat-icon-type-options .form-check {
+        justify-content: flex-start;
+
+        padding: 8px 12px;
+    }
+
+}
+
+
+/* ========================================
+   アニメーション軽減設定
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .chat-icon-settings *,
+    .chat-icon-option,
+    .chat-avatar.chat-icon-preview {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+/* ========================================
+   グループチャットアイコン設定 ここまで
+======================================== */
