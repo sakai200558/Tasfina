@@ -2,6 +2,8 @@
 session_start();
 header("Content-Type: application/json; charset=utf-8");
 require_once "db.php";
+require_once __DIR__ . "/api_notifications.php";
+
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
@@ -27,7 +29,6 @@ $estimated_hours = isset($input["estimated_hours"]) ? (float)$input["estimated_h
 $organization_id = $input["organization_id"] ?? 1;
 $department_id = $input["department_id"] ?? 1;
 
-// 複数担当者（assignees配列）と単体担当者（assignee）の両方を受け取れるようにする
 $assignee_ids = [];
 if (!empty($input["assignees"]) && is_array($input["assignees"])) {
     $assignee_ids = array_values(array_unique(array_filter(array_map("intval", $input["assignees"]))));
@@ -35,7 +36,6 @@ if (!empty($input["assignees"]) && is_array($input["assignees"])) {
     $assignee_ids = [(int)$input["assignee"]];
 }
 
-// タスクポイントの計算
 $is_busy_day = filter_var($input["is_busy_day"] ?? false, FILTER_VALIDATE_BOOLEAN);
 $base_pts = ($estimated_hours * 10) + ($difficulty_level * 5) + ($discomfort_level * 8);
 $calculated_burden_pts = $is_busy_day ? ($base_pts * 1.3) : $base_pts;
@@ -51,7 +51,6 @@ if (empty($assignee_ids)) {
     exit;
 }
 
-// 担当者の中に自分自身が含まれる場合は、自分以外の承認者を必須にする
 $includes_self = in_array((int)$login_user_id, $assignee_ids, true);
 if ($includes_self && (empty($approver_id) || $approver_id === (int)$login_user_id)) {
     echo json_encode(["status" => "error", "message" => "自分のタスクを作成する場合は、自分以外の承認者を選択してください"]);
@@ -65,9 +64,11 @@ try {
     $stmt = $pdo->prepare($sql);
 
     $inserted_ids = [];
+    $self_created_ids = [];
+
     foreach ($assignee_ids as $uid) {
-        // 自分自身のタスク分は選択された承認者、他メンバーへの依頼分はログインユーザー自身を承認者にする
-        $task_creator_id = ((int)$uid === (int)$login_user_id) ? $approver_id : (int)$login_user_id;
+        $is_self = ((int)$uid === (int)$login_user_id);
+        $task_creator_id = $is_self ? $approver_id : (int)$login_user_id;
 
         $stmt->execute([
             $organization_id,
@@ -83,10 +84,45 @@ try {
             $status,
             $due_date
         ]);
-        $inserted_ids[] = $pdo->lastInsertId();
+        $new_id = (int)$pdo->lastInsertId();
+        $inserted_ids[] = $new_id;
+        if ($is_self) {
+            $self_created_ids[] = $new_id;
+        }
     }
 
     $pdo->commit();
+
+        // 新規タスク作成の通知を送信
+    foreach ($assignee_ids as $uid) {
+        $is_self = ((int)$uid === (int)$login_user_id);
+        if ($is_self) {
+            addNotification(
+                $approver_id,
+                'task',
+                '個人タスクの承認者に指定されました',
+                "個人タスク「{$title}」（期限: {$due_date}）の承認者に指定されました。"
+            );
+        } else {
+            addNotification(
+                (int)$uid,
+                'task',
+                '新しいタスクが依頼されました',
+                "新しいタスク「{$title}」（期限: {$due_date} / {$calculated_burden_pts}pt）が割り当てられました。"
+            );
+        }
+    }
+
+    // 自分の個人タスクIDを backend/self_tasks.json に記録（DB変更なし）
+    if (!empty($self_created_ids)) {
+        $selfFile = __DIR__ . '/self_tasks.json';
+        $existingSelf = file_exists($selfFile) ? json_decode(file_get_contents($selfFile), true) : [];
+        if (!is_array($existingSelf)) {
+            $existingSelf = [];
+        }
+        $merged = array_values(array_unique(array_merge(array_map('intval', $existingSelf), $self_created_ids)));
+        file_put_contents($selfFile, json_encode($merged, JSON_PRETTY_PRINT));
+    }
 
     $count = count($inserted_ids);
     $msg = $count > 1

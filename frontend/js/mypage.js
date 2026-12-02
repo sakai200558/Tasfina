@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadMyPageUser();
     loadMyPageTasks();
     loadMyPageBurdenScore();
+    loadMyPageLatestNotice();
 
     /* ========================================
        所属部門コードのコピー
@@ -433,11 +434,26 @@ async function loadMyPageTasks() {
         }
 
         /* =====================================
+           未完了・有効な担当タスク（完了・辞退済みを除外）
+        ===================================== */
+
+        const activeTasks = result.tasks.filter(task => {
+            return ![
+                "completed",
+                "done",
+                "closed",
+                "完了",
+                "declined",
+                "辞退済み"
+            ].includes(task.status);
+        });
+
+        /* =====================================
            担当タスク件数
         ===================================== */
 
         taskCountElement.textContent =
-            `${result.assigned_count}件`;
+            `${activeTasks.length}件`;
 
         /* =====================================
            承認待ち件数
@@ -451,7 +467,7 @@ async function loadMyPageTasks() {
         ===================================== */
 
         renderMyPageTasks(
-            result.tasks,
+            activeTasks,
             recentTasksElement
         );
 
@@ -491,6 +507,14 @@ function translateMyPageTaskStatus(status) {
 
         "pending": "承認待ち",
 
+        "hours_pending": "工数変更承認待ち",
+
+        "delete_pending": "削除申請中",
+
+        "decline_pending": "辞退申請中",
+
+        "declined": "辞退済み",
+
         "completed": "完了",
 
         "done": "完了",
@@ -521,7 +545,9 @@ function renderMyPageTasks(tasks, container) {
             "completed",
             "done",
             "closed",
-            "完了"
+            "完了",
+            "declined",
+            "辞退済み"
         ].includes(task.status);
 
     });
@@ -759,5 +785,42 @@ async function loadMyPageBurdenScore() {
         );
 
         scoreElement.textContent = "取得失敗";
+    }
+}
+
+/* ========================================
+   マイページ 最新のお知らせ取得
+======================================== */
+
+async function loadMyPageLatestNotice() {
+    const targetParagraph = document.getElementById("mypageLatestNoticeText");
+    if (!targetParagraph) {
+        return;
+    }
+
+    try {
+        const res = await fetch("../../backend/api_notifications.php", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        });
+
+        if (!res.ok) return;
+
+        const list = await res.json();
+        if (!Array.isArray(list) || list.length === 0) {
+            targetParagraph.textContent = "新しいお知らせはありません。";
+            return;
+        }
+
+        // 日時が新しい順に並べ替え（未読があれば未読の最新を優先）
+        const sorted = [...list].sort((a, b) => new Date(b.date) - new Date(a.date));
+        const unread = sorted.filter(n => !n.isRead);
+        const latest = unread.length > 0 ? unread[0] : sorted[0];
+
+        const badgePrefix = !latest.isRead ? "【未読】" : "";
+        targetParagraph.textContent = `${badgePrefix}${latest.title}（${latest.message}）`;
+    } catch (error) {
+        console.error("マイページ最新のお知らせ取得エラー:", error);
     }
 }

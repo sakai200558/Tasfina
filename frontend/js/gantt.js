@@ -600,6 +600,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             rejected: "差し戻し",
 
+            hours_pending: "工数変更承認待ち",
+
+            delete_pending: "削除申請中",
+
+            decline_pending: "辞退申請中",
+
+            declined: "辞退済み",
+
             "完了": "完了済み"
 
         };
@@ -1412,11 +1420,11 @@ document.addEventListener("DOMContentLoaded", () => {
             currentUserId = userId;
 
 
-            /* タスクデータの取得 */
+            /* タスクデータの取得（辞退済みタスクは非表示にする） */
 
-            tasks = result.tasks.map(
-                normalizeTask
-            );
+            tasks = result.tasks
+                .map(normalizeTask)
+                .filter(task => task.status !== "declined" && task.status !== "辞退済み");
 
 
             /* 担当者選択欄の更新 */
@@ -2635,6 +2643,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+
+    /* =====================================
+       タブ復帰時の自動更新
+    ===================================== */
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+            updateGantt();
+        }
+    });
 
     /* =====================================
        初期化実行

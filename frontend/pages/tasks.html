@@ -29,10 +29,11 @@
         defer
     ></script>
 
-    <!-- 共通・既存JS -->
+       <!-- 共通・既存JS -->
     <script src="../js/common.js" defer></script>
-    <script src="../js/tasks.js" defer></script>
+    <script src="../js/tasks.js?v=10" defer></script>
     <script src="../js/task-create.js" defer></script>
+
    
 
     
@@ -123,8 +124,12 @@
                         role="tab"
                         aria-selected="false"
                     >
-                        依頼タスク
+                        依頼したタスク
                     </button>
+
+      <button class="task-tab" data-tab="approver" role="tab" aria-selected="false">承認担当タスク</button>
+
+                    
 
                     <button
                         type="button"
@@ -155,13 +160,28 @@
                         >
                     </div>
 
-                    <select
+                                       <select
                         id="assigneeFilter"
                         class="form-select"
                         aria-label="担当者で絞り込み"
                     >
                         <option value="">担当者：全員</option>
                     </select>
+
+                    <select
+                        id="sortFilter"
+                        class="form-select"
+                        aria-label="並び替え"
+                    >
+                        <option value="due_asc">期限が近い順</option>
+                        <option value="due_desc">期限が遠い順</option>
+                        <option value="points_desc">ポイントが多い順</option>
+                        <option value="points_asc">ポイントが少ない順</option>
+                        <option value="status_priority">対応が必要な順</option>
+                        <option value="user_tasks_desc">担当タスクが多い順</option>
+                        <option value="user_tasks_asc">担当タスクが少ない順</option>
+                    </select>
+
 
                 </div>
 
@@ -172,10 +192,12 @@
 
                         <thead>
                             <tr>
-                                <th>タスク名</th>
-                                <th>担当者</th>
-                                <th>期限</th>
-                                <th>状態</th>
+                                    <th>タスク名</th>
+                                    <th>担当者</th>
+                                    <th>期限</th>
+                                    <th>ポイント</th>
+                                    <th>状態</th>
+
                             </tr>
                         </thead>
 
@@ -249,6 +271,12 @@
                     >
                         差し戻し（却下）
                     </button>
+                    <!-- 追加：・削除依頼・削除同意/拒否・辞退ボタン -->
+                    <button type="button" id="requestDeleteTaskButton" class="btn btn-outline-danger" style="display: none;">削除依頼</button>
+                    <button type="button" id="approveDeleteTaskButton" class="btn btn-danger" style="display: none;">削除に同意する</button>
+                    <button type="button" id="rejectDeleteTaskButton" class="btn btn-outline-secondary" style="display: none;">削除を拒否</button>
+                    <button type="button" id="declineTaskButton" class="btn btn-outline-danger" style="display: none;">辞退する</button>
+
 
                 </div>
 
@@ -642,6 +670,41 @@
         class="toast-area"
         aria-live="polite"
     ></div>
+
+    <!-- タスク編集モーダル（依頼者用：タイトル・説明・期限延長のみ） -->
+<div class="modal fade" id="taskEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content task-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">タスク編集（内容補足・期限延長）</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+            </div>
+            <form id="taskEditForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editTaskTitleInput" class="form-label">タスク名</label>
+                        <input type="text" id="editTaskTitleInput" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTaskDescInput" class="form-label">タスクの説明</label>
+                        <textarea id="editTaskDescInput" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editTaskDueDateInput" class="form-label">期限（延長のみ可能）</label>
+                        <input type="date" id="editTaskDueDateInput" class="form-control" required>
+                        <div class="form-text">※不正防止のため、元の期限より前に縮めることはできません。</div>
+                    </div>
+                    <div id="editTaskError" class="text-danger small"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+                    <button type="submit" class="btn btn-primary">変更を保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 
 </body>
 </html>

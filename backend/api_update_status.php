@@ -1,218 +1,294 @@
 <?php
-session_start(); // ★ この1行を追加
-// ヘッダーの設定（JSONを返す・CORS許可）
-header('Content-Type: application/json; charset=UTF-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+session_start();
+header('Content-Type: application/json; charset=utf-8');
+require_once 'db.php';
+require_once __DIR__ . '/api_notifications.php';
 
-// OPTIONSメソッド（プリフライト）の場合はここで終了
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+if (!isset($_SESSION['user_id'])) {
+    http_response_code(401);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'ログインが必要です']);
     exit;
 }
 
-require_once 'db.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => '不正なリクエストです']);
+    exit;
+}
+
+$input = json_decode(file_get_contents('php://input'), true);
+if (!$input) {
+    $input = $_POST;
+}
+
+$taskId = isset($input['id']) ? (int)$input['id'] : (isset($input['task_id']) ? (int)$input['task_id'] : 0);
+$status = isset($input['status']) ? trim($input['status']) : '';
+$report = isset($input['report']) ? trim($input['report']) : '';
+$reason = isset($input['reason']) ? trim($input['reason']) : '';
+$loginUserId = (int)$_SESSION['user_id'];
+
+if ($taskId <= 0 || $status === '') {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'パラメータが不足しています']);
+    exit;
+}
 
 try {
-    // ★ JSON と FormData（ファイル添付あり）の両方を受け取る
-    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-    if (strpos($contentType, 'application/json') !== false) {
-        $input = json_decode(file_get_contents('php://input'), true) ?? [];
-    } else {
-        $input = $_POST;
-    }
+    $pdo->beginTransaction();
 
-    $taskId = $input['id'] ?? null;
-    $status = $input['status'] ?? null;
-    $rejectReason = trim($input['reject_reason'] ?? '');
-    $completeReport = trim($input['report'] ?? '');
+    $stmt = $pdo->prepare('SELECT * FROM tasks WHERE id = :id FOR UPDATE');
+    $stmt->execute([':id' => $taskId]);
+    $task = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    // バリデーション（IDとステータスが指定されているか）
-    if (!$taskId || !$status) {
-        echo json_encode([
-            "status" => "error",
-            "message" => "必須パラメータ（id または status）が不足しています。"
-        ], JSON_UNESCAPED_UNICODE);
+    if (!$task) {
+        $pdo->rollBack();
+        http_response_code(404);
+        echo json_encode(['status' => 'error', 'success' => false, 'message' => 'タスクが見つかりません']);
         exit;
     }
 
-   // ★ 承認または差し戻しの場合は依頼者本人かチェックする
-    if ($status === 'completed' || $status === 'approve_hours' || $status === 'reject_hours' || $status === 'reject_complete') {
-        $currentUserId = $_SESSION['user_id'] ?? null;
-        $checkStmt = $pdo->prepare("SELECT created_by FROM tasks WHERE id = :id");
-        $checkStmt->execute([':id' => $taskId]);
-        $targetTask = $checkStmt->fetch(PDO::FETCH_ASSOC);
+    $assignedUserId = (int)$task['assigned_user_id'];
+    $createdBy = (int)$task['created_by'];
+    $currentStatus = $task['status'];
+    $inProgressStatuses = ['in_progress', 'assigned', '未着手', '進行中'];
 
-        if (!$targetTask || (int)$targetTask['created_by'] !== (int)$currentUserId) {
-            echo json_encode([
-                "status" => "error",
-                "message" => "このタスクの依頼者本人のみ承認・差し戻しできます。"
-            ], JSON_UNESCAPED_UNICODE);
+    // 1. 完了申請（担当者 → pending ＆ エビデンス・報告メモ保存）
+    if ($status === 'pending') {
+        if ($assignedUserId !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '担当者本人のみ完了申請できます']);
             exit;
         }
-    }elseif ($status === 'pending') {
-        // ★ ここから追加：完了申請（pending）は担当者本人のみ実行可能にする
-        $currentUserId = $_SESSION['user_id'] ?? null;
-        $checkStmt = $pdo->prepare("SELECT assigned_user_id FROM tasks WHERE id = :id");
-        $checkStmt->execute([':id' => $taskId]);
-        $targetTask = $checkStmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$targetTask || (int)$targetTask['assigned_user_id'] !== (int)$currentUserId) {
-            echo json_encode([
-                "status" => "error",
-                "message" => "このタスクの担当者本人のみ完了申請できます。"
-            ], JSON_UNESCAPED_UNICODE);
-            exit;
-        }
-    }
-    // ★ ここまで追加
-    // ★ ここまで追加
-    // tasks テーブルのステータスを更新するSQL
-    $sql = "UPDATE tasks SET status = :status WHERE id = :id";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([
-        ':status' => $status,
-        ':id'     => $taskId
-    ]);
-
-    // 更新された行があるか確認
-    if ($stmt->rowCount() > 0) {
-
-                // ★ ここから追加：完了申請（pending）のとき完了報告とファイルを保存（DBは触らない）
-        if ($status === 'pending') {
+        $evidencePath = '';
+        if (isset($_FILES['evidence']) && $_FILES['evidence']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = __DIR__ . '/uploads/';
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0777, true);
             }
-
-            $filePath = null;
-            $fileName = null;
-
-            if (isset($_FILES['evidence']) && $_FILES['evidence']['error'] === UPLOAD_ERR_OK) {
-                $originalName = basename($_FILES['evidence']['name']);
-                $ext = pathinfo($originalName, PATHINFO_EXTENSION);
-                $safeName = 'task_' . $taskId . '_' . time() . ($ext ? '.' . $ext : '');
-                $destPath = $uploadDir . $safeName;
-
-                if (move_uploaded_file($_FILES['evidence']['tmp_name'], $destPath)) {
-                    $filePath = '../../backend/uploads/' . $safeName;
-                    $fileName = $originalName;
-                }
+            $ext = pathinfo($_FILES['evidence']['name'], PATHINFO_EXTENSION);
+            $fileName = 'evidence_' . $taskId . '_' . time() . ($ext ? '.' . $ext : '');
+            if (move_uploaded_file($_FILES['evidence']['tmp_name'], $uploadDir . $fileName)) {
+                $evidencePath = 'uploads/' . $fileName;
             }
-
-            $jsonFile = __DIR__ . '/reports.json';
-            $reports = file_exists($jsonFile) ? json_decode(file_get_contents($jsonFile), true) : [];
-            if (!is_array($reports)) $reports = [];
-
-            $reports[(string)$taskId] = [
-                'report' => $completeReport,
-                'file_path' => $filePath,
-                'file_name' => $fileName,
-                'updated_at' => date('Y-m-d H:i:s')
-            ];
-
-            file_put_contents($jsonFile, json_encode($reports, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
-        }
-        // ★ ここまで追加
-
-        // 承認（completed）されたときだけポイントを担当者に付与する
-        if ($status === 'completed') {
-            $taskStmt = $pdo->prepare("SELECT assigned_user_id, calculated_burden_pts FROM tasks WHERE id = :id");
-            $taskStmt->execute([':id' => $taskId]);
-            $taskInfo = $taskStmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($taskInfo && $taskInfo['assigned_user_id']) {
-                $assignedUserId = $taskInfo['assigned_user_id'];
-                $pts = (float)$taskInfo['calculated_burden_pts'];
-
-                $checkScore = $pdo->prepare("SELECT score_id FROM workload_scores WHERE user_id = :user_id LIMIT 1");
-                $checkScore->execute([':user_id' => $assignedUserId]);
-                $scoreRow = $checkScore->fetch(PDO::FETCH_ASSOC);
-
-                if ($scoreRow) {
-                    $updateScore = $pdo->prepare("UPDATE workload_scores SET task_pt = COALESCE(task_pt, 0) + :pts1, total_score = COALESCE(total_score, 0) + :pts2, calculated_at = NOW() WHERE score_id = :score_id");
-                    $updateScore->execute([
-                        ':pts1' => $pts,
-                        ':pts2' => $pts,
-                        ':score_id' => $scoreRow['score_id']
-                    ]);
-                } else {
-                    $insertScore = $pdo->prepare("INSERT INTO workload_scores (user_id, task_pt, total_score, calculated_at) VALUES (:user_id, :pts1, :pts2, NOW())");
-                    $insertScore->execute([
-                        ':user_id' => $assignedUserId,
-                        ':pts1' => $pts,
-                        ':pts2' => $pts
-                    ]);
-                }
-            }
-        }elseif ($status === 'approve_hours') {
-            // ★ 工数変更の承認：申請されていた希望工数・難易度・不快度を取得してポイントを再計算
-            $taskStmt = $pdo->prepare("SELECT difficulty_level, discomfort_level, requested_hours FROM tasks WHERE id = :id");
-            $taskStmt->execute([':id' => $taskId]);
-            $taskInfo = $taskStmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($taskInfo && $taskInfo['requested_hours'] > 0) {
-                $newHours = (float)$taskInfo['requested_hours'];
-                $diff = (float)($taskInfo['difficulty_level'] ?? 1.0);
-                $disc = (float)($taskInfo['discomfort_level'] ?? 1.0);
-
-                // タスク作成時・変更時と同じ計算式で新しいポイントを算出
-                $newPoints = (int)round(($newHours * 10) + ($diff * 5) + ($disc * 8));
-
-                // 本番の工数・ポイントを上書きし、申請データをクリアしてステータスを 'in_progress'（進行中）に戻す
-                $applySql = "UPDATE tasks 
-                             SET estimated_hours = :hours,
-                                 calculated_burden_pts = :pts,
-                                 requested_hours = NULL,
-                                 hours_change_reason = NULL,
-                                 status = 'in_progress'
-                             WHERE id = :id";
-                $applyStmt = $pdo->prepare($applySql);
-                $applyStmt->execute([
-                    ':hours' => $newHours,
-                    ':pts'   => $newPoints,
-                    ':id'    => $taskId
-                ]);
-            }
-        } elseif ($status === 'reject_hours' || $status === 'reject_complete') {
-            $savedReason = $rejectReason !== '' ? "【差し戻し】" . $rejectReason : null;
-
-            $rejectSql = "UPDATE tasks 
-                          SET requested_hours = NULL,
-                              hours_change_reason = :reason,
-                              status = 'in_progress'
-                          WHERE id = :id";
-            $rejectStmt = $pdo->prepare($rejectSql);
-            $rejectStmt->execute([
-                ':reason' => $savedReason,
-                ':id'     => $taskId
-            ]);
         }
 
-          $msg = "ステータスを更新しました。";
-        if ($status === 'completed') $msg = "タスクを承認し、ポイントを付与しました。";
-        if ($status === 'approve_hours') $msg = "工数変更を承認し、新しい工数とポイントを反映しました。";
-        if ($status === 'pending') $msg = "完了申請を送信しました（承認待ち）。";
-         if ($status === 'reject_hours' || $status === 'reject_complete') $msg = "申請を差し戻しました。";
+        $reportsFile = __DIR__ . '/reports.json';
+        $reportsData = file_exists($reportsFile) ? json_decode(file_get_contents($reportsFile), true) : [];
+        if (!is_array($reportsData)) {
+            $reportsData = [];
+        }
+        $reportsData[(string)$taskId] = [
+            'report' => $report,
+            'evidence' => $evidencePath,
+            'submitted_at' => date('Y-m-d H:i:s')
+        ];
+        file_put_contents($reportsFile, json_encode($reportsData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 
-        echo json_encode([
-            "status" => "success",
-            "message" => $msg
-        ], JSON_UNESCAPED_UNICODE);
+        $upd = $pdo->prepare("UPDATE tasks SET status = 'pending' WHERE id = :id");
+        $upd->execute([':id' => $taskId]);
 
-
-    } else {
-        echo json_encode([
-            "status" => "error",
-            "message" => "該当するタスクが見つからないか、ステータスが変更されていません。"
-        ], JSON_UNESCAPED_UNICODE);
+        $pdo->commit();
+        addNotification($createdBy, 'task', 'タスクの完了申請が届きました', "タスク「{$task['title']}」の完了申請が届いています。");
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => '完了申請を送信しました']);
+        exit;
     }
 
-} catch (PDOException $e) {
-    echo json_encode([
-        "status" => "error",
-        "message" => "データベースエラー: " . $e->getMessage()
-    ], JSON_UNESCAPED_UNICODE);
+    // 2. タスク辞退申請（担当者 → 理由付きで decline_pending へ）
+    if ($status === 'decline_pending' || $status === 'declined') {
+        if ($assignedUserId !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '担当者本人のみ辞退申請できます']);
+            exit;
+        }
+        if (!in_array($currentStatus, $inProgressStatuses, true)) {
+            $pdo->rollBack();
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '進行中のタスクのみ辞退申請できます']);
+            exit;
+        }
+        if ($reason === '') {
+            $pdo->rollBack();
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '辞退理由を入力してください']);
+            exit;
+        }
+
+        $upd = $pdo->prepare("UPDATE tasks SET status = 'decline_pending', hours_change_reason = :reason WHERE id = :id");
+        $upd->execute([
+            ':reason' => '【辞退理由】' . $reason,
+            ':id' => $taskId
+        ]);
+
+        $pdo->commit();
+        addNotification($createdBy, 'task', 'タスクの辞退申請が届きました', "タスク「{$task['title']}」の辞退申請が届いています。（理由: {$reason}）");
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => '依頼者に辞退申請を送信しました']);
+        exit;
+    }
+
+    // 2.5 辞退の承認（依頼者 → 辞退申請を受け入れて declined 確定）
+    if ($status === 'approve_decline') {
+        if ($createdBy !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '依頼者本人のみ辞退を承認できます']);
+            exit;
+        }
+        if ($currentStatus !== 'decline_pending') {
+            $pdo->rollBack();
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '辞退申請中のタスクではありません']);
+            exit;
+        }
+
+        $upd = $pdo->prepare("UPDATE tasks SET status = 'declined' WHERE id = :id");
+        $upd->execute([':id' => $taskId]);
+
+        $pdo->commit();
+         addNotification($assignedUserId, 'task', 'タスクの辞退が承認されました', "タスク「{$task['title']}」の辞退申請が承認されました。");
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => '辞退を承認しました']);
+        exit;
+    }
+
+    // 3. 工数・条件変更の承認（承認者 → 変更内容を反映して in_progress に戻す）
+    if ($status === 'approve_hours') {
+        if ($createdBy !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '承認者本人のみ承認できます']);
+            exit;
+        }
+        $newHours = !empty($task['requested_hours']) ? (float)$task['requested_hours'] : (float)$task['estimated_hours'];
+        $diff = (int)$task['difficulty_level'];
+        $disc = (int)$task['discomfort_level'];
+        $dueDate = $task['due_date'];
+
+        // hours_change_reason 内の【変更希望: ...】から全項目を読み取る
+        $reasonStr = (string)($task['hours_change_reason'] ?? '');
+        if (preg_match('/難易度:\s*Lv\.(\d+)/u', $reasonStr, $m)) {
+            $diff = (int)$m[1];
+        }
+        if (preg_match('/不快度:\s*Lv\.(\d+)/u', $reasonStr, $m)) {
+            $disc = (int)$m[1];
+        }
+        if (preg_match('/期限:\s*(\d{4}-\d{2}-\d{2})/u', $reasonStr, $m)) {
+            $dueDate = $m[1];
+        }
+
+        // ★ 優先度・開始日を reports.json に保存（DB変更なしで保持するため）
+        $priorityVal = null;
+        $startDateVal = null;
+        if (preg_match('/優先度:\s*(高|中|低)/u', $reasonStr, $m)) {
+            $pMap = ['高' => 'high', '中' => 'medium', '低' => 'low'];
+            $priorityVal = $pMap[$m[1]] ?? 'medium';
+        }
+        if (preg_match('/開始日:\s*(\d{4}-\d{2}-\d{2}|未設定)/u', $reasonStr, $m)) {
+            $startDateVal = ($m[1] === '未設定') ? '' : $m[1];
+        }
+        if ($priorityVal !== null || $startDateVal !== null) {
+            $reportFile = __DIR__ . '/reports.json';
+            $allReports = file_exists($reportFile) ? (json_decode(file_get_contents($reportFile), true) ?: []) : [];
+            $tidKey = (string)$taskId;
+            if (!isset($allReports[$tidKey])) $allReports[$tidKey] = [];
+            if ($priorityVal !== null) $allReports[$tidKey]['priority'] = $priorityVal;
+            if ($startDateVal !== null) $allReports[$tidKey]['start_date'] = $startDateVal;
+            file_put_contents($reportFile, json_encode($allReports, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        }
+
+        $newPts = (int)round($newHours * 10 * (1 + ($diff - 1) * 0.25 + ($disc - 1) * 0.25));
+
+        $upd = $pdo->prepare("
+            UPDATE tasks
+            SET status = 'in_progress',
+                estimated_hours = :hours,
+                difficulty_level = :diff,
+                discomfort_level = :disc,
+                due_date = :due,
+                calculated_burden_pts = :pts,
+                requested_hours = NULL,
+                hours_change_reason = NULL
+            WHERE id = :id
+        ");
+        $upd->execute([
+            ':hours' => $newHours,
+            ':diff' => $diff,
+            ':disc' => $disc,
+            ':due' => $dueDate,
+            ':pts' => $newPts,
+            ':id' => $taskId
+        ]);
+
+        $pdo->commit();
+        addNotification($assignedUserId, 'task', '条件・工数変更が承認されました', "タスク「{$task['title']}」の変更申請が承認されました。");
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => '変更申請を承認し、タスク内容を更新しました']);
+        exit;
+    }
+
+    // 4. 完了承認（承認者 → completed ＆ ポイント付与）
+    if ($status === 'completed') {
+        if ($createdBy !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '承認者本人のみ承認できます']);
+            exit;
+        }
+
+        $pts = (int)$task['calculated_burden_pts'];
+        $upd = $pdo->prepare("UPDATE tasks SET status = 'completed' WHERE id = :id");
+        $upd->execute([':id' => $taskId]);
+
+        $chkCol = $pdo->query("SHOW COLUMNS FROM users LIKE 'total_points'")->fetch();
+        if ($chkCol) {
+            $ptUpd = $pdo->prepare("UPDATE users SET total_points = COALESCE(total_points, 0) + :pts WHERE id = :uid");
+            $ptUpd->execute([':pts' => $pts, ':uid' => $assignedUserId]);
+        }
+
+        $pdo->commit();
+        addNotification(
+            $assignedUserId,
+            'task',
+            "タスクが承認され、{$pts}pt が付与されました",
+            "タスク「{$task['title']}」の完了が承認され、{$pts}pt を獲得しました。マイページやランキングから現在のスコアを確認できます。"
+        );
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => 'タスクを承認し、ポイントを付与しました']);
+        exit;
+    }
+
+    // 5. 差し戻し（完了申請・工数変更申請・辞退申請の却下 → in_progress へ戻す）
+    if ($status === 'reject_complete' || $status === 'in_progress' || $status === 'assigned') {
+        if ($createdBy !== $loginUserId) {
+            $pdo->rollBack();
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'success' => false, 'message' => '承認者本人のみ差し戻しできます']);
+            exit;
+        }
+
+        $updSql = $reason !== ''
+            ? "UPDATE tasks SET status = 'in_progress', requested_hours = NULL, hours_change_reason = :reason WHERE id = :id"
+            : "UPDATE tasks SET status = 'in_progress', requested_hours = NULL WHERE id = :id";
+
+        $upd = $pdo->prepare($updSql);
+        $params = [':id' => $taskId];
+        if ($reason !== '') {
+            $params[':reason'] = '【差し戻し】' . $reason;
+        }
+        $upd->execute($params);
+
+        $pdo->commit();
+        addNotification($assignedUserId, 'task', '申請が差し戻されました', "タスク「{$task['title']}」の申請が差し戻されました。");
+        echo json_encode(['status' => 'success', 'success' => true, 'message' => 'タスクを差し戻しました']);
+        exit;
+    }
+
+    $pdo->rollBack();
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => '未対応のステータスです']);
+} catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    http_response_code(500);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'データベースエラーが発生しました']);
 }
-?>
