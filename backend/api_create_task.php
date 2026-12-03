@@ -61,7 +61,7 @@ if ($includes_self && (empty($approver_id) || $approver_id === (int)$login_user_
 try {
     $pdo->beginTransaction();
 
-    $sql = "INSERT INTO tasks (organization_id, department_id, assigned_user_id, created_by, title, description, difficulty_level, discomfort_level, estimated_hours, calculated_burden_pts, status, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    $sql = "INSERT INTO tasks (organization_id, department_id, assigned_user_id, created_by, title, description, difficulty_level, discomfort_level, estimated_hours, calculated_burden_pts, status, start_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     $stmt = $pdo->prepare($sql);
 
     $inserted_ids = [];
@@ -83,6 +83,7 @@ try {
             $estimated_hours,
             $calculated_burden_pts,
             $status,
+            $start_date,
             $due_date
         ]);
         $new_id = (int)$pdo->lastInsertId();
