@@ -1,3 +1,4 @@
+
 /* ========================================
    Tasfina 部門追加専用JavaScript
 ======================================== */
@@ -8,53 +9,81 @@ document.addEventListener("DOMContentLoaded", () => {
        HTML要素の取得
     ===================================== */
 
-    const form =
-        document.getElementById("departmentForm");
+    const form = document.getElementById("departmentForm");
 
     if (!form) {
         return;
     }
 
-    const nameInput =
-        document.getElementById("departmentName");
+    const getElement = id => document.getElementById(id);
 
-    const parentSelect =
-        document.getElementById("parentDepartment");
+    const nameInput = getElement("departmentName");
+    const parentSelect = getElement("parentDepartment");
+    const descriptionInput = getElement("departmentDescription");
+    const managerSelect = getElement("departmentManager");
 
-    const descriptionInput =
-        document.getElementById("departmentDescription");
+    const memberSearch = getElement("memberSearch");
+    const memberList = getElement("memberList");
 
-    const managerSelect =
-        document.getElementById("departmentManager");
+    const nameCount = getElement("nameCount");
+    const descriptionCount = getElement("descriptionCount");
+    const selectedMemberCount = getElement("selectedMemberCount");
 
-    const memberSearch =
-        document.getElementById("memberSearch");
+    const errorArea = getElement("departmentError");
+    const loadingArea = getElement("departmentLoading");
 
-    const memberList =
-        document.getElementById("memberList");
-
-    const nameCount =
-        document.getElementById("nameCount");
-
-    const descriptionCount =
-        document.getElementById("descriptionCount");
-
-    const selectedMemberCount =
-        document.getElementById("selectedMemberCount");
-
-    const errorArea =
-        document.getElementById("departmentError");
-
-    const loadingArea =
-        document.getElementById("departmentLoading");
-
-    const submitButton = form.querySelector(
-        'button[type="submit"]'
-    );
+    const submitButton = getElement("departmentSubmitButton");
+    const submitSpinner = getElement("departmentSubmitSpinner");
+    const submitIcon = getElement("departmentSubmitIcon");
+    const submitText = getElement("departmentSubmitText");
 
 
     /* =====================================
-       バックエンドAPIのURL
+       部門アイコン関連のHTML要素
+    ===================================== */
+
+    const iconSettings = getElement("departmentIconSettings");
+
+    const iconPreview = getElement("departmentIconPreview");
+    const iconPreviewSymbol = getElement("departmentIconPreviewSymbol");
+    const iconPreviewImage = getElement("departmentIconPreviewImage");
+
+    const iconModeInputs = form.querySelectorAll(
+        'input[name="departmentIconMode"]'
+    );
+
+    const iconModeDefault = getElement("departmentIconModeDefault");
+
+    const iconDefaultPanel = getElement("departmentIconDefaultPanel");
+    const iconPresetPanel = getElement("departmentIconPresetPanel");
+    const iconImagePanel = getElement("departmentIconImagePanel");
+
+    const iconGrid = getElement("departmentIconGrid");
+    const iconSelectedName = getElement("departmentIconSelectedName");
+
+    const iconColorList = getElement("departmentIconColorList");
+    const iconCustomColor = getElement("departmentIconCustomColor");
+    const iconColorValue = getElement("departmentIconColorValue");
+
+    const iconDropArea = getElement("departmentIconDropArea");
+    const iconFileInput = getElement("departmentIconFile");
+
+    const iconFileInfo = getElement("departmentIconFileInfo");
+    const iconFileName = getElement("departmentIconFileName");
+    const iconFileSize = getElement("departmentIconFileSize");
+
+    const iconRemoveImageButton =
+        getElement("departmentIconRemoveImageButton");
+
+    const iconErrorArea = getElement("departmentIconError");
+
+    const iconTypeInput = getElement("departmentIconType");
+    const iconNameInput = getElement("departmentIconName");
+    const iconColorInput = getElement("departmentIconColor");
+
+
+    /* =====================================
+       バックエンドAPI
     ===================================== */
 
     const API_URL =
@@ -62,6 +91,104 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const DATA_API_URL =
         "../../backend/department_api.php?action=form_data";
+
+
+    /* =====================================
+       アイコンの基本設定
+    ===================================== */
+
+    const DEFAULT_ICON = "diagram-3-fill";
+
+    const DEFAULT_COLOR = "#5085c5";
+
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    const MAX_IMAGE_DIMENSION = 4096;
+
+    const ALLOWED_IMAGE_TYPES = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+
+    /* =====================================
+       プリセットアイコン一覧
+    ===================================== */
+
+    const PRESET_ICONS = [
+
+        { name: "people-fill", label: "グループ" },
+        { name: "person-fill", label: "人物" },
+        { name: "person-workspace", label: "作業者" },
+        { name: "code-slash", label: "プログラミング" },
+
+        { name: "code-square", label: "コード" },
+        { name: "laptop", label: "ノートPC" },
+        { name: "pc-display", label: "デスクトップPC" },
+        { name: "display", label: "ディスプレイ" },
+
+        { name: "briefcase-fill", label: "業務" },
+        { name: "building", label: "会社" },
+        { name: "calendar-event-fill", label: "予定" },
+        { name: "calendar-check-fill", label: "スケジュール" },
+
+        { name: "chat-dots-fill", label: "チャット" },
+        { name: "chat-left-text-fill", label: "メッセージ" },
+        { name: "star-fill", label: "スター" },
+        { name: "heart-fill", label: "ハート" },
+
+        { name: "cup-hot-fill", label: "カフェ" },
+        { name: "gear-fill", label: "設定" },
+        { name: "flag-fill", label: "フラッグ" },
+        { name: "book-fill", label: "書籍" },
+
+        { name: "mortarboard-fill", label: "教育" },
+        { name: "lightbulb-fill", label: "アイデア" },
+        { name: "clipboard-check-fill", label: "チェックリスト" },
+        { name: "check-circle-fill", label: "完了" },
+
+        { name: "diagram-3-fill", label: "組織図" },
+        { name: "globe", label: "グローバル" },
+        { name: "rocket-takeoff-fill", label: "ロケット" },
+        { name: "palette-fill", label: "デザイン" },
+
+        { name: "music-note-beamed", label: "音楽" },
+        { name: "camera-fill", label: "カメラ" },
+        { name: "image-fill", label: "画像" },
+        { name: "bell-fill", label: "通知" },
+
+        { name: "folder-fill", label: "フォルダー" },
+        { name: "shield-fill", label: "セキュリティ" },
+        { name: "tools", label: "工具" },
+        { name: "trophy-fill", label: "トロフィー" },
+
+        { name: "house-fill", label: "ホーム" },
+        { name: "clock-fill", label: "時計" },
+        { name: "graph-up", label: "グラフ" },
+        { name: "kanban-fill", label: "タスク管理" }
+
+    ];
+
+
+    /* =====================================
+       背景色一覧
+    ===================================== */
+
+    const PRESET_COLORS = [
+
+        { color: "#5085c5", label: "標準ブルー" },
+        { color: "#225479", label: "ネイビー" },
+        { color: "#0866d8", label: "ブルー" },
+        { color: "#198754", label: "グリーン" },
+        { color: "#dc3545", label: "レッド" },
+        { color: "#fd7e14", label: "オレンジ" },
+        { color: "#7952b3", label: "パープル" },
+        { color: "#d63384", label: "ピンク" },
+        { color: "#0891b2", label: "シアン" },
+        { color: "#64748b", label: "グレー" }
+
+    ];
 
 
     /* =====================================
@@ -78,12 +205,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let canCreate = false;
 
-    const originalButtonHTML =
-        submitButton.innerHTML;
+    let csrfToken = "";
 
 
     /* =====================================
-       エラーメッセージ表示
+       アイコン状態管理
+    ===================================== */
+
+    let iconType = "default";
+
+    let selectedIcon = DEFAULT_ICON;
+
+    let selectedColor = DEFAULT_COLOR;
+
+    let selectedImageFile = null;
+
+    let imagePreviewUrl = null;
+
+    let isValidatingImage = false;
+
+    let imageValidationId = 0;
+
+
+    /* =====================================
+       エラーメッセージ
     ===================================== */
 
     function showError(message) {
@@ -94,16 +239,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
-    /* =====================================
-       エラーメッセージ非表示
-    ===================================== */
-
     function clearError() {
 
         errorArea.textContent = "";
 
         errorArea.classList.add("d-none");
+
+    }
+
+    function showIconError(message) {
+
+        iconErrorArea.textContent = message;
+
+        iconErrorArea.hidden = false;
+
+    }
+
+    function clearIconError() {
+
+        iconErrorArea.textContent = "";
+
+        iconErrorArea.hidden = true;
 
     }
 
@@ -129,7 +285,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         memberSearch.disabled = disabled;
 
-        submitButton.disabled = disabled;
+        iconSettings.disabled = disabled;
+
+        iconFileInput.disabled =
+            disabled ||
+            iconType !== "image";
+
+        submitButton.disabled =
+            disabled ||
+            isValidatingImage;
 
         memberList.querySelectorAll(
             "input[type='checkbox']"
@@ -139,33 +303,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
-        if (isSubmitting) {
+        submitSpinner.hidden = !isSubmitting;
 
-            submitButton.textContent = "登録中...";
+        submitIcon.hidden = isSubmitting;
 
-        } else {
+        submitText.textContent = isSubmitting
+            ? "登録中..."
+            : "部門を追加";
 
-            submitButton.innerHTML =
-                originalButtonHTML;
+    }
 
-        }
+
+    /* =====================================
+       アイコン操作可能判定
+    ===================================== */
+
+    function canEditIcon() {
+
+        return (
+            canCreate &&
+            !isLoading &&
+            !isSubmitting
+        );
 
     }
 
 
     /* =====================================
        選択メンバー取得
-
-       動的に生成されたチェックボックスを
-       その都度取得する
     ===================================== */
 
     function getSelectedMembers() {
 
         return Array.from(
+
             memberList.querySelectorAll(
                 "input[type='checkbox']:checked"
             )
+
         ).map(checkbox => Number(checkbox.value));
 
     }
@@ -227,6 +402,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function readResponse(response) {
 
+        if (response.status === 401) {
+
+            window.location.href = "login.html";
+
+            throw new Error(
+                "ログイン情報が無効です。"
+            );
+
+        }
+
         const responseText =
             await response.text();
 
@@ -249,13 +434,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-        if (!response.ok || result.success !== true) {
+        if (
+            !response.ok ||
+            !result ||
+            result.success !== true
+        ) {
 
             throw new Error(
 
-                result.message ||
+                result?.message ||
 
-                result.comment ||
+                result?.comment ||
 
                 `処理に失敗しました。（HTTP ${response.status}）`
 
@@ -285,7 +474,6 @@ document.addEventListener("DOMContentLoaded", () => {
             "なし（最上位の部門として作成）";
 
         parentSelect.appendChild(rootOption);
-
 
         departments.forEach(department => {
 
@@ -323,7 +511,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         managerSelect.appendChild(defaultOption);
 
-
         users.forEach(user => {
 
             const option =
@@ -350,11 +537,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         memberList.replaceChildren();
 
-
-        /* =================================
-           ユーザーが存在しない場合
-        ================================= */
-
         if (users.length === 0) {
 
             const message =
@@ -372,18 +554,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         }
 
-
-        /* =================================
-           ユーザーごとの選択欄を生成
-        ================================= */
-
         users.forEach(user => {
 
             const label =
                 document.createElement("label");
 
             label.className = "member-option";
-
 
             const checkbox =
                 document.createElement("input");
@@ -393,13 +569,11 @@ document.addEventListener("DOMContentLoaded", () => {
             checkbox.value =
                 String(user.user_id);
 
-
             const span =
                 document.createElement("span");
 
             span.textContent =
                 user.display_name;
-
 
             label.appendChild(checkbox);
 
@@ -410,9 +584,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
 
-        /* =================================
-           検索結果なしメッセージ
-        ================================= */
+        /* 検索結果なしメッセージ */
 
         const emptyMessage =
             document.createElement("div");
@@ -439,6 +611,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const keyword = memberSearch.value
             .trim()
+            .normalize("NFKC")
             .toLocaleLowerCase("ja");
 
         let visibleCount = 0;
@@ -448,6 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ).forEach(option => {
 
             const name = option.textContent
+                .normalize("NFKC")
                 .toLocaleLowerCase("ja");
 
             const matched =
@@ -467,9 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const emptyMessage =
-            document.getElementById(
-                "memberSearchEmpty"
-            );
+            getElement("memberSearchEmpty");
 
         if (emptyMessage) {
 
@@ -479,6 +651,878 @@ document.addEventListener("DOMContentLoaded", () => {
             );
 
         }
+
+    }
+
+
+    /* =====================================
+       アイコン一覧生成
+    ===================================== */
+
+    function renderIconGrid() {
+
+        iconGrid.replaceChildren();
+
+        PRESET_ICONS.forEach(item => {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className =
+                "department-icon-option";
+
+            button.dataset.icon = item.name;
+
+            button.title = item.label;
+
+            button.setAttribute(
+                "aria-label",
+                item.label
+            );
+
+            const icon =
+                document.createElement("i");
+
+            icon.className =
+                `bi bi-${item.name}`;
+
+            icon.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            button.appendChild(icon);
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    if (!canEditIcon()) {
+
+                        return;
+
+                    }
+
+                    selectedIcon = item.name;
+
+                    clearIconError();
+
+                    updateIconSelection();
+
+                    updateIconPreview();
+
+                    updateIconHiddenValues();
+
+                }
+            );
+
+            iconGrid.appendChild(button);
+
+        });
+
+        updateIconSelection();
+
+    }
+
+
+    /* =====================================
+       アイコン選択状態更新
+    ===================================== */
+
+    function updateIconSelection() {
+
+        iconGrid.querySelectorAll(
+            "button[data-icon]"
+        ).forEach(button => {
+
+            const selected =
+                button.dataset.icon === selectedIcon;
+
+            button.classList.toggle(
+                "is-selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+        });
+
+        const currentIcon = PRESET_ICONS.find(
+            item => item.name === selectedIcon
+        );
+
+        iconSelectedName.textContent =
+
+            `選択中：${currentIcon?.label || "組織図"}`;
+
+    }
+
+
+    /* =====================================
+       背景色一覧生成
+    ===================================== */
+
+    function renderIconColors() {
+
+        iconColorList.replaceChildren();
+
+        PRESET_COLORS.forEach(item => {
+
+            const button =
+                document.createElement("button");
+
+            button.type = "button";
+
+            button.className =
+                "department-icon-color-option";
+
+            button.dataset.color = item.color;
+
+            button.title = item.label;
+
+            button.setAttribute(
+                "aria-label",
+                item.label
+            );
+
+            button.style.setProperty(
+                "--swatch-color",
+                item.color
+            );
+
+            const checkIcon =
+                document.createElement("i");
+
+            checkIcon.className =
+                "bi bi-check-lg";
+
+            checkIcon.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            checkIcon.hidden = true;
+
+            button.appendChild(checkIcon);
+
+            button.addEventListener(
+                "click",
+                () => {
+
+                    if (!canEditIcon()) {
+
+                        return;
+
+                    }
+
+                    setIconColor(item.color);
+
+                }
+            );
+
+            iconColorList.appendChild(button);
+
+        });
+
+        updateColorSelection();
+
+    }
+
+
+    /* =====================================
+       背景色変更
+    ===================================== */
+
+    function setIconColor(color) {
+
+        if (
+            typeof color !== "string" ||
+            !/^#[0-9a-fA-F]{6}$/.test(color)
+        ) {
+
+            return;
+
+        }
+
+        selectedColor =
+            color.toLowerCase();
+
+        updateColorSelection();
+
+        updateIconPreview();
+
+        updateIconHiddenValues();
+
+    }
+
+
+    /* =====================================
+       背景色選択状態更新
+    ===================================== */
+
+    function updateColorSelection() {
+
+        iconColorList.querySelectorAll(
+            "button[data-color]"
+        ).forEach(button => {
+
+            const selected =
+                button.dataset.color.toLowerCase()
+                === selectedColor.toLowerCase();
+
+            button.classList.toggle(
+                "is-selected",
+                selected
+            );
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            const checkIcon =
+                button.querySelector("i");
+
+            if (checkIcon) {
+
+                checkIcon.hidden = !selected;
+
+            }
+
+        });
+
+        iconCustomColor.value =
+            selectedColor;
+
+        iconColorValue.textContent =
+            selectedColor.toUpperCase();
+
+    }
+
+
+    /* =====================================
+       アイコンプレビュー更新
+    ===================================== */
+
+    function updateIconPreview() {
+
+        /* 初期状態 */
+
+        iconPreviewImage.hidden = true;
+
+        iconPreviewSymbol.hidden = false;
+
+
+        /* デフォルトアイコン */
+
+        if (iconType === "default") {
+
+            iconPreviewSymbol.className =
+                `bi bi-${DEFAULT_ICON}`;
+
+            iconPreview.style.setProperty(
+                "--department-icon-color",
+                DEFAULT_COLOR
+            );
+
+            return;
+
+        }
+
+
+        /* プリセットアイコン */
+
+        if (iconType === "preset") {
+
+            iconPreviewSymbol.className =
+                `bi bi-${selectedIcon}`;
+
+            iconPreview.style.setProperty(
+                "--department-icon-color",
+                selectedColor
+            );
+
+            return;
+
+        }
+
+
+        /* アップロード画像 */
+
+        if (
+            iconType === "image" &&
+            selectedImageFile &&
+            imagePreviewUrl
+        ) {
+
+            iconPreviewSymbol.hidden = true;
+
+            iconPreviewImage.src =
+                imagePreviewUrl;
+
+            iconPreviewImage.hidden = false;
+
+            iconPreview.style.setProperty(
+                "--department-icon-color",
+                DEFAULT_COLOR
+            );
+
+            return;
+
+        }
+
+
+        /* 画像未選択 */
+
+        iconPreviewSymbol.className =
+            "bi bi-image";
+
+        iconPreview.style.setProperty(
+            "--department-icon-color",
+            DEFAULT_COLOR
+        );
+
+    }
+
+
+    /* =====================================
+       hidden入力欄更新
+    ===================================== */
+
+    function updateIconHiddenValues() {
+
+        iconTypeInput.value =
+            iconType;
+
+        iconNameInput.value =
+            iconType === "preset"
+                ? selectedIcon
+                : DEFAULT_ICON;
+
+        iconColorInput.value =
+            iconType === "preset"
+                ? selectedColor
+                : DEFAULT_COLOR;
+
+    }
+
+
+    /* =====================================
+       アイコン種類切り替え
+    ===================================== */
+
+    function setIconType(type) {
+
+        const allowedTypes = [
+            "default",
+            "preset",
+            "image"
+        ];
+
+        if (!allowedTypes.includes(type)) {
+
+            return;
+
+        }
+
+        /* 処理中の画像検証を無効化 */
+
+        if (
+            iconType === "image" &&
+            type !== "image"
+        ) {
+
+            imageValidationId++;
+
+            isValidatingImage = false;
+
+        }
+
+        iconType = type;
+
+        clearIconError();
+
+        iconDefaultPanel.hidden =
+            type !== "default";
+
+        iconPresetPanel.hidden =
+            type !== "preset";
+
+        iconImagePanel.hidden =
+            type !== "image";
+
+        iconModeInputs.forEach(input => {
+
+            input.checked =
+                input.value === type;
+
+            const label = input.closest(
+                ".department-icon-mode-option"
+            );
+
+            if (label) {
+
+                label.classList.toggle(
+                    "is-selected",
+                    input.checked
+                );
+
+            }
+
+        });
+
+        updateIconPreview();
+
+        updateIconHiddenValues();
+
+        updateControls();
+
+    }
+
+
+    /* =====================================
+       ファイルサイズ表示
+    ===================================== */
+
+    function formatFileSize(bytes) {
+
+        if (bytes < 1024) {
+
+            return `${bytes} B`;
+
+        }
+
+        if (bytes < 1024 * 1024) {
+
+            return `${(bytes / 1024).toFixed(1)} KB`;
+
+        }
+
+        return `${(
+            bytes / (1024 * 1024)
+        ).toFixed(2)} MB`;
+
+    }
+
+
+    /* =====================================
+       画像プレビューURLの解放
+    ===================================== */
+
+    function releaseImagePreviewUrl() {
+
+        iconPreviewImage.removeAttribute("src");
+
+        if (imagePreviewUrl) {
+
+            URL.revokeObjectURL(
+                imagePreviewUrl
+            );
+
+            imagePreviewUrl = null;
+
+        }
+
+    }
+
+
+    /* =====================================
+       画像サイズ確認
+    ===================================== */
+
+    function getImageDimensions(url) {
+
+        return new Promise((resolve, reject) => {
+
+            const image = new Image();
+
+            image.onload = () => {
+
+                resolve({
+
+                    width: image.naturalWidth,
+
+                    height: image.naturalHeight
+
+                });
+
+            };
+
+            image.onerror = () => {
+
+                reject(
+                    new Error(
+                        "画像を読み込めませんでした。"
+                    )
+                );
+
+            };
+
+            image.src = url;
+
+        });
+
+    }
+
+
+    /* =====================================
+       選択画像情報更新
+    ===================================== */
+
+    function updateImageFileInfo() {
+
+        if (!selectedImageFile) {
+
+            iconFileInfo.hidden = true;
+
+            iconFileName.textContent = "";
+
+            iconFileSize.textContent = "";
+
+            return;
+
+        }
+
+        iconFileName.textContent =
+            selectedImageFile.name;
+
+        iconFileSize.textContent =
+            formatFileSize(
+                selectedImageFile.size
+            );
+
+        iconFileInfo.hidden = false;
+
+    }
+
+
+    /* =====================================
+       画像選択処理
+    ===================================== */
+
+    async function selectIconImage(file) {
+
+        if (
+            !canEditIcon() ||
+            iconType !== "image"
+        ) {
+
+            return;
+
+        }
+
+        if (!file) {
+
+            return;
+
+        }
+
+        const validationId =
+            ++imageValidationId;
+
+        isValidatingImage = true;
+
+        clearIconError();
+
+        updateControls();
+
+        let temporaryUrl = null;
+
+        try {
+
+            /* 画像形式チェック */
+
+            if (
+                !ALLOWED_IMAGE_TYPES.includes(
+                    file.type
+                )
+            ) {
+
+                throw new Error(
+                    "JPG・PNG・WebP形式の画像を選択してください。"
+                );
+
+            }
+
+
+            /* ファイル容量チェック */
+
+            if (
+                file.size === 0 ||
+                file.size > MAX_FILE_SIZE
+            ) {
+
+                throw new Error(
+                    "画像ファイルは5MB以内にしてください。"
+                );
+
+            }
+
+
+            /* 一時プレビューURL生成 */
+
+            temporaryUrl =
+                URL.createObjectURL(file);
+
+
+            /* 画像の縦横サイズ確認 */
+
+            const dimensions =
+                await getImageDimensions(
+                    temporaryUrl
+                );
+
+
+            /* 別の画像が選択された場合 */
+
+            if (
+                validationId !== imageValidationId ||
+                iconType !== "image"
+            ) {
+
+                return;
+
+            }
+
+            if (
+                dimensions.width <= 0 ||
+                dimensions.height <= 0 ||
+                dimensions.width > MAX_IMAGE_DIMENSION ||
+                dimensions.height > MAX_IMAGE_DIMENSION
+            ) {
+
+                throw new Error(
+                    "画像の縦横は4096px以内にしてください。"
+                );
+
+            }
+
+
+            /* 以前の画像を解放 */
+
+            releaseImagePreviewUrl();
+
+
+            /* 新しい画像を保存 */
+
+            selectedImageFile = file;
+
+            imagePreviewUrl = temporaryUrl;
+
+            temporaryUrl = null;
+
+            updateImageFileInfo();
+
+            updateIconPreview();
+
+            updateIconHiddenValues();
+
+        } catch (error) {
+
+            if (
+                validationId === imageValidationId
+            ) {
+
+                showIconError(error.message);
+
+                iconFileInput.value = "";
+
+            }
+
+        } finally {
+
+            if (temporaryUrl) {
+
+                URL.revokeObjectURL(
+                    temporaryUrl
+                );
+
+            }
+
+            if (
+                validationId === imageValidationId
+            ) {
+
+                isValidatingImage = false;
+
+                updateControls();
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================
+       選択画像の解除
+    ===================================== */
+
+    function removeIconImage() {
+
+        imageValidationId++;
+
+        isValidatingImage = false;
+
+        selectedImageFile = null;
+
+        iconFileInput.value = "";
+
+        releaseImagePreviewUrl();
+
+        clearIconError();
+
+        updateImageFileInfo();
+
+        updateIconPreview();
+
+        updateIconHiddenValues();
+
+        updateControls();
+
+    }
+
+
+    /* =====================================
+       アイコン設定初期化
+    ===================================== */
+
+    function resetIconSettings() {
+
+        removeIconImage();
+
+        selectedIcon = DEFAULT_ICON;
+
+        selectedColor = DEFAULT_COLOR;
+
+        iconModeDefault.checked = true;
+
+        updateIconSelection();
+
+        updateColorSelection();
+
+        setIconType("default");
+
+        clearIconError();
+
+    }
+
+
+    /* =====================================
+       アイコン設定の入力チェック
+    ===================================== */
+
+    function validateIconSettings() {
+
+        if (isValidatingImage) {
+
+            showIconError(
+                "画像を確認しています。しばらくお待ちください。"
+            );
+
+            return false;
+
+        }
+
+        if (
+            iconType === "preset" &&
+            !PRESET_ICONS.some(
+                item => item.name === selectedIcon
+            )
+        ) {
+
+            showIconError(
+                "有効なアイコンを選択してください。"
+            );
+
+            return false;
+
+        }
+
+        if (
+            iconType === "preset" &&
+            !/^#[0-9a-fA-F]{6}$/.test(
+                selectedColor
+            )
+        ) {
+
+            showIconError(
+                "背景色が正しくありません。"
+            );
+
+            return false;
+
+        }
+
+        if (
+            iconType === "image" &&
+            !selectedImageFile
+        ) {
+
+            showIconError(
+                "アイコン画像を選択してください。"
+            );
+
+            iconSettings.scrollIntoView({
+
+                behavior: "smooth",
+
+                block: "center"
+
+            });
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+
+    /* =====================================
+       確認用アイコン名取得
+    ===================================== */
+
+    function getIconSummary() {
+
+        if (iconType === "default") {
+
+            return "デフォルト";
+
+        }
+
+        if (iconType === "preset") {
+
+            const icon = PRESET_ICONS.find(
+                item => item.name === selectedIcon
+            );
+
+            return (
+
+                `${icon?.label || selectedIcon}` +
+
+                `（背景色：${selectedColor}）`
+
+            );
+
+        }
+
+        if (
+            iconType === "image" &&
+            selectedImageFile
+        ) {
+
+            return selectedImageFile.name;
+
+        }
+
+        return "未設定";
 
     }
 
@@ -495,16 +1539,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
         clearError();
 
-        loadingArea.classList.remove("d-none");
+        loadingArea.classList.remove(
+            "d-none"
+        );
 
         updateControls();
-
 
         try {
 
             const response = await fetch(
+
                 DATA_API_URL,
+
                 {
+
                     method: "GET",
 
                     credentials: "same-origin",
@@ -516,17 +1564,16 @@ document.addEventListener("DOMContentLoaded", () => {
                         "Accept": "application/json"
 
                     }
-                }
-            );
 
+                }
+
+            );
 
             const result =
                 await readResponse(response);
 
 
-            /* =================================
-               取得データを保存
-            ================================= */
+            /* 取得データを保存 */
 
             users = Array.isArray(result.users)
                 ? result.users
@@ -540,10 +1587,13 @@ document.addEventListener("DOMContentLoaded", () => {
             canCreate =
                 result.can_create === true;
 
+            csrfToken =
+                typeof result.csrf_token === "string"
+                    ? result.csrf_token
+                    : "";
 
-            /* =================================
-               選択肢を画面へ反映
-            ================================= */
+
+            /* 選択肢を画面へ反映 */
 
             renderParentDepartments();
 
@@ -555,7 +1605,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             filterMembers();
 
-
             if (!canCreate) {
 
                 showError(
@@ -564,12 +1613,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
-
         } catch (error) {
 
             console.error(
+
                 "部門情報取得エラー:",
+
                 error
+
             );
 
             canCreate = false;
@@ -579,12 +1630,13 @@ document.addEventListener("DOMContentLoaded", () => {
             memberList.textContent =
                 "ユーザー情報の取得に失敗しました。";
 
-
         } finally {
 
             isLoading = false;
 
-            loadingArea.classList.add("d-none");
+            loadingArea.classList.add(
+                "d-none"
+            );
 
             updateControls();
 
@@ -598,13 +1650,19 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     nameInput.addEventListener(
+
         "input",
+
         updateCharacterCount
+
     );
 
     descriptionInput.addEventListener(
+
         "input",
+
         updateCharacterCount
+
     );
 
 
@@ -613,8 +1671,11 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     memberSearch.addEventListener(
+
         "input",
+
         filterMembers
+
     );
 
 
@@ -623,13 +1684,17 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     memberList.addEventListener(
+
         "change",
+
         event => {
 
             if (
+
                 event.target.matches(
                     "input[type='checkbox']"
                 )
+
             ) {
 
                 updateSelectedMemberCount();
@@ -637,6 +1702,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
         }
+
     );
 
 
@@ -645,8 +1711,239 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     managerSelect.addEventListener(
+
         "change",
+
         updateSelectedMemberCount
+
+    );
+
+
+    /* =====================================
+       アイコン種類変更イベント
+    ===================================== */
+
+    iconModeInputs.forEach(input => {
+
+        input.addEventListener(
+
+            "change",
+
+            () => {
+
+                if (
+                    canEditIcon() &&
+                    input.checked
+                ) {
+
+                    setIconType(input.value);
+
+                }
+
+            }
+
+        );
+
+    });
+
+
+    /* =====================================
+       カスタムカラー変更イベント
+    ===================================== */
+
+    iconCustomColor.addEventListener(
+
+        "input",
+
+        () => {
+
+            if (!canEditIcon()) {
+
+                return;
+
+            }
+
+            setIconColor(
+                iconCustomColor.value
+            );
+
+        }
+
+    );
+
+
+    /* =====================================
+       画像選択イベント
+    ===================================== */
+
+    iconFileInput.addEventListener(
+
+        "change",
+
+        async () => {
+
+            const file =
+                iconFileInput.files?.[0];
+
+            if (file) {
+
+                await selectIconImage(file);
+
+            }
+
+        }
+
+    );
+
+
+    /* =====================================
+       画像解除イベント
+    ===================================== */
+
+    iconRemoveImageButton.addEventListener(
+
+        "click",
+
+        () => {
+
+            if (!canEditIcon()) {
+
+                return;
+
+            }
+
+            removeIconImage();
+
+        }
+
+    );
+
+
+    /* =====================================
+       ドラッグ＆ドロップ
+    ===================================== */
+
+    iconDropArea.addEventListener(
+
+        "dragenter",
+
+        event => {
+
+            event.preventDefault();
+
+            if (
+                canEditIcon() &&
+                iconType === "image"
+            ) {
+
+                iconDropArea.classList.add(
+                    "is-dragover"
+                );
+
+            }
+
+        }
+
+    );
+
+    iconDropArea.addEventListener(
+
+        "dragover",
+
+        event => {
+
+            event.preventDefault();
+
+            if (event.dataTransfer) {
+
+                event.dataTransfer.dropEffect =
+
+                    canEditIcon() &&
+                    iconType === "image"
+
+                        ? "copy"
+
+                        : "none";
+
+            }
+
+        }
+
+    );
+
+    iconDropArea.addEventListener(
+
+        "dragleave",
+
+        event => {
+
+            if (
+                event.relatedTarget instanceof Node &&
+                iconDropArea.contains(
+                    event.relatedTarget
+                )
+            ) {
+
+                return;
+
+            }
+
+            iconDropArea.classList.remove(
+                "is-dragover"
+            );
+
+        }
+
+    );
+
+    iconDropArea.addEventListener(
+
+        "drop",
+
+        async event => {
+
+            event.preventDefault();
+
+            iconDropArea.classList.remove(
+                "is-dragover"
+            );
+
+            if (
+                !canEditIcon() ||
+                iconType !== "image"
+            ) {
+
+                return;
+
+            }
+
+            const files =
+                event.dataTransfer?.files;
+
+            if (!files || files.length === 0) {
+
+                return;
+
+            }
+
+            if (files.length > 1) {
+
+                showIconError(
+                    "画像は1枚だけ選択してください。"
+                );
+
+                return;
+
+            }
+
+            iconFileInput.value = "";
+
+            await selectIconImage(
+                files[0]
+            );
+
+        }
+
     );
 
 
@@ -662,6 +1959,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         clearError();
 
+        resetIconSettings();
+
         updateCharacterCount();
 
         updateSelectedMemberCount();
@@ -676,20 +1975,26 @@ document.addEventListener("DOMContentLoaded", () => {
     ===================================== */
 
     form.addEventListener(
+
         "submit",
+
         async event => {
 
             event.preventDefault();
 
 
-            /* =================================
-               二重送信・権限確認
-            ================================= */
+            /* 二重送信・権限確認 */
 
             if (
+
                 isLoading ||
+
                 isSubmitting ||
+
+                isValidatingImage ||
+
                 !canCreate
+
             ) {
 
                 return;
@@ -698,10 +2003,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             clearError();
 
+            clearIconError();
 
-            /* =================================
-               入力チェック
-            ================================= */
+
+            /* 入力チェック */
 
             if (!form.reportValidity()) {
 
@@ -726,37 +2031,126 @@ document.addEventListener("DOMContentLoaded", () => {
 
             }
 
+            if (
+                Array.from(departmentName).length > 50
+            ) {
 
-            /* =================================
-               入力値取得
-            ================================= */
+                showError(
+                    "部門名は50文字以内にしてください。"
+                );
+
+                return;
+
+            }
+
+            if (!validateIconSettings()) {
+
+                return;
+
+            }
+
+
+            /* 入力値取得 */
 
             const parentDepartment =
+
                 parentSelect.value === "root"
 
                     ? null
 
                     : Number(parentSelect.value);
 
-
             const description =
                 descriptionInput.value.trim();
 
+            if (
+                Array.from(description).length > 300
+            ) {
+
+                showError(
+                    "部門の説明は300文字以内にしてください。"
+                );
+
+                return;
+
+            }
 
             const manager =
+
                 managerSelect.value === ""
 
                     ? null
 
                     : Number(managerSelect.value);
 
-
             const members =
                 getAllMemberIds();
 
 
+            /* 確認用の上位部門名 */
+
+            const parentName =
+
+                parentSelect.selectedOptions[0]
+                    ?.textContent.trim() || "なし";
+
+
+            /* 確認用の管理者名 */
+
+            const managerName =
+
+                manager === null
+
+                    ? "未設定"
+
+                    : managerSelect.selectedOptions[0]
+                        ?.textContent.trim() || "未設定";
+
+
+            /* 確認用のメンバー名 */
+
+            const memberNames = users
+
+                .filter(user =>
+
+                    members.includes(
+                        Number(user.user_id)
+                    )
+
+                )
+
+                .map(user => user.display_name);
+
+
+            /* 登録確認 */
+
+            const message =
+
+                "以下の内容で部門を作成しますか？\n\n" +
+
+                `部門名：${departmentName}\n` +
+
+                `上位部門：${parentName}\n` +
+
+                `部門の説明：${description || "未設定"}\n` +
+
+                `部門アイコン：${getIconSummary()}\n` +
+
+                `管理者：${managerName}\n` +
+
+                `メンバー数：${members.length}名\n` +
+
+                `メンバー：${memberNames.join("、") || "なし"}`;
+
+            if (!window.confirm(message)) {
+
+                return;
+
+            }
+
+
             /* =================================
-               PHPへ送信するJSONデータ
+               PHPへ送信するデータ
             ================================= */
 
             const departmentData = {
@@ -769,125 +2163,174 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 manager: manager,
 
-                members: members
+                members: members,
+
+                icon_type: iconType,
+
+                icon_name:
+                    iconType === "preset"
+                        ? selectedIcon
+                        : DEFAULT_ICON,
+
+                icon_color:
+                    iconType === "preset"
+                        ? selectedColor
+                        : DEFAULT_COLOR
 
             };
 
 
             /* =================================
-               確認用の上位部門名
+               送信形式の準備
             ================================= */
 
-            const parentName =
-                parentSelect.selectedOptions[0]
-                    ?.textContent.trim() || "なし";
+            const headers = {
+
+                "Accept": "application/json"
+
+            };
+
+            if (csrfToken) {
+
+                headers["X-CSRF-Token"] =
+                    csrfToken;
+
+            }
+
+            let requestBody;
 
 
             /* =================================
-               確認用の管理者名
+               画像アイコンの場合
+
+               FormDataで送信
             ================================= */
 
-            const managerName =
-                manager === null
+            if (
+                iconType === "image" &&
+                selectedImageFile
+            ) {
 
-                    ? "未設定"
+                const formData =
+                    new FormData();
 
-                    : managerSelect.selectedOptions[0]
-                        ?.textContent.trim() || "未設定";
+                formData.append(
+                    "name",
+                    departmentData.name
+                );
+
+                formData.append(
+                    "parentDepartment",
+                    parentDepartment === null
+                        ? ""
+                        : String(parentDepartment)
+                );
+
+                formData.append(
+                    "description",
+                    departmentData.description
+                );
+
+                formData.append(
+                    "manager",
+                    manager === null
+                        ? ""
+                        : String(manager)
+                );
+
+                formData.append(
+                    "members",
+                    JSON.stringify(members)
+                );
+
+                formData.append(
+                    "icon_type",
+                    departmentData.icon_type
+                );
+
+                formData.append(
+                    "icon_name",
+                    departmentData.icon_name
+                );
+
+                formData.append(
+                    "icon_color",
+                    departmentData.icon_color
+                );
+
+                formData.append(
+
+                    "icon_file",
+
+                    selectedImageFile,
+
+                    selectedImageFile.name
+
+                );
+
+                requestBody = formData;
+
+                /*
+                   FormData送信時は
+                   Content-Typeを手動指定しない
+                */
+
+            } else {
 
 
-            /* =================================
-               確認用のメンバー名
-            ================================= */
+                /* =============================
+                   デフォルト・プリセットの場合
 
-            const memberNames = users
-                .filter(user =>
+                   従来と同じJSON形式で送信
+                ============================= */
 
-                    members.includes(
-                        Number(user.user_id)
-                    )
+                headers["Content-Type"] =
+                    "application/json";
 
-                )
-                .map(user => user.display_name);
-
-
-            /* =================================
-               登録確認
-            ================================= */
-
-            const message =
-
-                "以下の内容で部門を作成しますか？\n\n" +
-
-                `部門名：${departmentName}\n` +
-
-                `上位部門：${parentName}\n` +
-
-                `部門の説明：${description || "未設定"}\n` +
-
-                `管理者：${managerName}\n` +
-
-                `メンバー数：${members.length}名\n` +
-
-                `メンバー：${memberNames.join("、") || "なし"}`;
-
-
-            if (!window.confirm(message)) {
-
-                return;
+                requestBody =
+                    JSON.stringify(
+                        departmentData
+                    );
 
             }
 
 
             /* =================================
-               送信中に変更
+               登録中に変更
             ================================= */
 
             isSubmitting = true;
 
             updateControls();
 
-
             try {
 
 
-                /* =============================
-                   PHPへPOST送信
-                ============================= */
+                /* PHPへPOST送信 */
 
                 const response = await fetch(
+
                     API_URL,
+
                     {
 
                         method: "POST",
 
                         credentials: "same-origin",
 
-                        headers: {
+                        headers: headers,
 
-                            "Content-Type":
-                                "application/json",
-
-                            "Accept":
-                                "application/json"
-
-                        },
-
-                        body: JSON.stringify(
-                            departmentData
-                        )
+                        body: requestBody
 
                     }
-                );
 
+                );
 
                 const result =
                     await readResponse(response);
 
 
-                /* =============================
-                   登録成功
-                ============================= */
+                /* 登録成功 */
 
                 alert(
 
@@ -902,34 +2345,28 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
 
 
-                /* =============================
-                   フォーム初期化
-                ============================= */
+                /* フォーム初期化 */
 
                 resetDepartmentForm();
 
 
-                /* =============================
-                   部門一覧を再取得
-
-                   新しく作成した部門を
-                   上位部門として選択可能にする
-                ============================= */
+                /* 部門一覧を再取得 */
 
                 await loadFormData();
-
 
             } catch (error) {
 
                 console.error(
+
                     "部門追加エラー:",
+
                     error
+
                 );
 
                 showError(error.message);
 
                 alert(error.message);
-
 
             } finally {
 
@@ -940,6 +2377,30 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
         }
+
+    );
+
+
+    /* =====================================
+       ページ終了時の画像URL解放
+    ===================================== */
+
+    window.addEventListener(
+
+        "pagehide",
+
+        event => {
+
+            if (!event.persisted) {
+
+                imageValidationId++;
+
+                releaseImagePreviewUrl();
+
+            }
+
+        }
+
     );
 
 
@@ -947,9 +2408,17 @@ document.addEventListener("DOMContentLoaded", () => {
        初期表示
     ===================================== */
 
+    renderIconGrid();
+
+    renderIconColors();
+
+    resetIconSettings();
+
     updateCharacterCount();
 
     updateSelectedMemberCount();
+
+    updateControls();
 
     loadFormData();
 
