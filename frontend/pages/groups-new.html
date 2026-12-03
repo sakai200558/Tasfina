@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -13,6 +14,7 @@
         rel="stylesheet"
     >
 
+    <!-- Bootstrap Icons -->
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
         rel="stylesheet"
@@ -82,7 +84,10 @@
                         部門・ユーザー情報を取得しています。
                     </div>
 
-                    <form id="departmentForm">
+                    <form
+                        id="departmentForm"
+                        enctype="multipart/form-data"
+                    >
 
                         <!-- =========================
                              基本情報
@@ -167,6 +172,415 @@
 
                         </div>
 
+
+                        <!-- =========================
+                             部門アイコン
+                        ========================== -->
+
+                        <h2 class="groups-section-title">
+                            部門アイコン
+                        </h2>
+
+                        <div class="groups-field groups-icon-field">
+
+                            <div class="groups-field-label">
+                                アイコン設定
+                            </div>
+
+                            <div class="groups-input-area">
+
+                                <fieldset
+                                    id="departmentIconSettings"
+                                    class="department-icon-settings"
+                                    disabled
+                                >
+
+                                    <legend class="visually-hidden">
+                                        部門アイコンの設定
+                                    </legend>
+
+                                    <!-- =========================
+                                         アイコンプレビュー
+                                    ========================== -->
+
+                                    <div class="department-icon-preview-area">
+
+                                        <div
+                                            id="departmentIconPreview"
+                                            class="department-icon-preview"
+                                        >
+
+                                            <!-- プリセットアイコン -->
+                                            <i
+                                                id="departmentIconPreviewSymbol"
+                                                class="bi bi-diagram-3-fill"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            <!-- アップロード画像 -->
+                                            <img
+                                                id="departmentIconPreviewImage"
+                                                class="department-icon-preview-image"
+                                                alt="部門アイコンのプレビュー"
+                                                hidden
+                                            >
+
+                                        </div>
+
+                                        <p class="department-icon-preview-label">
+                                            アイコンプレビュー
+                                        </p>
+
+                                    </div>
+
+
+                                    <!-- =========================
+                                         アイコンの種類
+                                    ========================== -->
+
+                                    <fieldset class="department-icon-mode-fieldset">
+
+                                        <legend class="visually-hidden">
+                                            アイコンの種類
+                                        </legend>
+
+                                        <div class="department-icon-mode-list">
+
+                                            <!-- デフォルト -->
+                                            <label class="department-icon-mode-option">
+
+                                                <input
+                                                    type="radio"
+                                                    class="form-check-input"
+                                                    id="departmentIconModeDefault"
+                                                    name="departmentIconMode"
+                                                    value="default"
+                                                    checked
+                                                >
+
+                                                <span>
+                                                    デフォルト
+                                                </span>
+
+                                            </label>
+
+                                            <!-- プリセット -->
+                                            <label class="department-icon-mode-option">
+
+                                                <input
+                                                    type="radio"
+                                                    class="form-check-input"
+                                                    id="departmentIconModePreset"
+                                                    name="departmentIconMode"
+                                                    value="preset"
+                                                >
+
+                                                <span>
+                                                    アイコン
+                                                </span>
+
+                                            </label>
+
+                                            <!-- 画像 -->
+                                            <label class="department-icon-mode-option">
+
+                                                <input
+                                                    type="radio"
+                                                    class="form-check-input"
+                                                    id="departmentIconModeImage"
+                                                    name="departmentIconMode"
+                                                    value="image"
+                                                >
+
+                                                <span>
+                                                    画像
+                                                </span>
+
+                                            </label>
+
+                                        </div>
+
+                                    </fieldset>
+
+
+                                    <!-- =========================
+                                         デフォルトアイコン
+                                    ========================== -->
+
+                                    <div
+                                        id="departmentIconDefaultPanel"
+                                        class="department-icon-default-panel"
+                                    >
+
+                                        <p class="groups-help">
+
+                                            <i class="bi bi-info-circle"></i>
+
+                                            標準の部門アイコンを使用します。
+
+                                        </p>
+
+                                    </div>
+
+
+                                    <!-- =========================
+                                         プリセットアイコン選択
+                                    ========================== -->
+
+                                    <div
+                                        id="departmentIconPresetPanel"
+                                        class="department-icon-preset-panel"
+                                        hidden
+                                    >
+
+                                        <h3 class="department-icon-subtitle">
+                                            アイコンの選択
+                                        </h3>
+
+                                        <div
+                                            id="departmentIconGrid"
+                                            class="department-icon-grid"
+                                            role="group"
+                                            aria-label="部門アイコン一覧"
+                                        >
+
+                                            <!-- JSでアイコン一覧を生成 -->
+
+                                        </div>
+
+
+                                        <!-- 選択中のアイコン名 -->
+                                        <p
+                                            id="departmentIconSelectedName"
+                                            class="department-icon-selected-name"
+                                            aria-live="polite"
+                                        >
+                                            選択中：組織図
+                                        </p>
+
+
+                                        <!-- =========================
+                                             背景色の選択
+                                        ========================== -->
+
+                                        <h3 class="department-icon-subtitle">
+                                            背景色
+                                        </h3>
+
+                                        <div
+                                            id="departmentIconColorList"
+                                            class="department-icon-color-list"
+                                            role="group"
+                                            aria-label="アイコンの背景色"
+                                        >
+
+                                            <!-- JSで背景色一覧を生成 -->
+
+                                        </div>
+
+
+                                        <!-- カスタムカラー -->
+                                        <div class="department-icon-custom-color">
+
+                                            <label for="departmentIconCustomColor">
+                                                カスタムカラー
+                                            </label>
+
+                                            <input
+                                                type="color"
+                                                id="departmentIconCustomColor"
+                                                class="form-control form-control-color"
+                                                value="#5085c5"
+                                                title="背景色を選択"
+                                            >
+
+                                            <span
+                                                id="departmentIconColorValue"
+                                                class="department-icon-color-value"
+                                            >
+                                                #5085c5
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- =========================
+                                         画像アップロード
+                                    ========================== -->
+
+                                    <div
+                                        id="departmentIconImagePanel"
+                                        class="department-icon-image-panel"
+                                        hidden
+                                    >
+
+                                        <h3 class="department-icon-subtitle">
+                                            アイコン画像の選択
+                                        </h3>
+
+                                        <!-- 画像選択エリア -->
+                                        <div
+                                            id="departmentIconDropArea"
+                                            class="department-icon-drop-area"
+                                        >
+
+                                            <i
+                                                class="bi bi-cloud-arrow-up"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            <strong>
+                                                アイコン画像を選択
+                                            </strong>
+
+                                            <p>
+                                                画像をドラッグ＆ドロップするか、
+                                                下のボタンから選択してください。
+                                            </p>
+
+                                            <label
+                                                for="departmentIconFile"
+                                                class="btn btn-outline-primary department-icon-file-button"
+                                            >
+
+                                                <i class="bi bi-image"></i>
+
+                                                画像を選択
+
+                                            </label>
+
+                                            <input
+                                                type="file"
+                                                id="departmentIconFile"
+                                                name="icon_file"
+                                                class="visually-hidden"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                disabled
+                                            >
+
+                                            <small>
+                                                JPG・PNG・WebP形式
+                                                （最大5MB）
+                                            </small>
+
+                                        </div>
+
+
+                                        <!-- 選択された画像の情報 -->
+                                        <div
+                                            id="departmentIconFileInfo"
+                                            class="department-icon-file-info"
+                                            hidden
+                                        >
+
+                                            <div class="department-icon-file-symbol">
+
+                                                <i class="bi bi-file-earmark-image"></i>
+
+                                            </div>
+
+                                            <div class="department-icon-file-details">
+
+                                                <strong
+                                                    id="departmentIconFileName"
+                                                    class="department-icon-file-name"
+                                                ></strong>
+
+                                                <small
+                                                    id="departmentIconFileSize"
+                                                    class="department-icon-file-size"
+                                                ></small>
+
+                                            </div>
+
+                                            <!-- 選択画像の解除 -->
+                                            <button
+                                                type="button"
+                                                id="departmentIconRemoveImageButton"
+                                                class="btn btn-sm btn-outline-danger"
+                                                aria-label="選択した画像を解除"
+                                                title="画像を解除"
+                                            >
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </div>
+
+                                        <p class="groups-help">
+
+                                            ※ 画像の縦横は4096px以内にしてください。
+
+                                        </p>
+
+                                        <p class="groups-help">
+
+                                            ※ 画像はアイコンの形に合わせて表示されます。
+
+                                        </p>
+
+                                    </div>
+
+
+                                    <!-- =========================
+                                         アイコン設定エラー
+                                    ========================== -->
+
+                                    <div
+                                        id="departmentIconError"
+                                        class="alert alert-danger department-icon-error"
+                                        role="alert"
+                                        hidden
+                                    ></div>
+
+
+                                    <!-- =========================
+                                         アイコン設定値
+                                    ========================== -->
+
+                                    <input
+                                        type="hidden"
+                                        id="departmentIconType"
+                                        name="icon_type"
+                                        value="default"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        id="departmentIconName"
+                                        name="icon_name"
+                                        value="diagram-3-fill"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        id="departmentIconColor"
+                                        name="icon_color"
+                                        value="#5085c5"
+                                    >
+
+                                </fieldset>
+
+                                <p class="groups-help department-icon-help">
+
+                                    ※ アイコンは部門作成後も組織図から変更できます。
+
+                                </p>
+
+                                <p class="groups-help department-icon-help">
+
+                                    ※ 設定したアイコンは所属メンバーにも表示されます。
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
                         <!-- =========================
                              部門管理者
                         ========================== -->
@@ -208,7 +622,11 @@
 
                         </div>
 
-                        <!-- メンバーの追加 -->
+
+                        <!-- =========================
+                             メンバーの追加
+                        ========================== -->
+
                         <div class="groups-field groups-members-field">
 
                             <label for="memberSearch">
@@ -256,6 +674,7 @@
 
                         </div>
 
+
                         <!-- =========================
                              フォーム操作
                         ========================== -->
@@ -271,13 +690,26 @@
 
                             <button
                                 type="submit"
+                                id="departmentSubmitButton"
                                 class="btn btn-primary"
                                 disabled
                             >
 
-                                <i class="bi bi-plus-lg"></i>
+                                <span
+                                    id="departmentSubmitSpinner"
+                                    class="spinner-border spinner-border-sm"
+                                    aria-hidden="true"
+                                    hidden
+                                ></span>
 
-                                部門を追加
+                                <i
+                                    id="departmentSubmitIcon"
+                                    class="bi bi-plus-lg"
+                                ></i>
+
+                                <span id="departmentSubmitText">
+                                    部門を追加
+                                </span>
 
                             </button>
 
