@@ -241,7 +241,7 @@ try {
 
         $chkCol = $pdo->query("SHOW COLUMNS FROM users LIKE 'total_points'")->fetch();
         if ($chkCol) {
-            $ptUpd = $pdo->prepare("UPDATE users SET total_points = COALESCE(total_points, 0) + :pts WHERE id = :uid");
+            $ptUpd = $pdo->prepare("UPDATE users SET total_points = COALESCE(total_points, 0) + :pts WHERE user_id = :uid");
             $ptUpd->execute([':pts' => $pts, ':uid' => $assignedUserId]);
         }
 
