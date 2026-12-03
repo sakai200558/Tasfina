@@ -20,6 +20,7 @@ $login_user_id = $_SESSION["user_id"] ?? ($input["created_by"] ?? ($input["user_
 $approver_id = !empty($input["approver"]) ? (int)$input["approver"] : null;
 
 $title = $input["title"] ?? "";
+$start_date = !empty($input["start_date"]) ? $input["start_date"] : null;
 $due_date = $input["due_date"] ?? "";
 $status = $input["status"] ?? "assigned";
 $description = $input["description"] ?? null;
@@ -93,7 +94,7 @@ try {
 
     $pdo->commit();
 
-        // 新規タスク作成の通知を送信
+    // 新規タスク作成の通知を送信
     foreach ($assignee_ids as $uid) {
         $is_self = ((int)$uid === (int)$login_user_id);
         if ($is_self) {
@@ -122,6 +123,28 @@ try {
         }
         $merged = array_values(array_unique(array_merge(array_map('intval', $existingSelf), $self_created_ids)));
         file_put_contents($selfFile, json_encode($merged, JSON_PRETTY_PRINT));
+    }
+
+    // 開始日や優先度を backend/reports.json に記録（DB変更なし）
+    if (!empty($inserted_ids) && (!empty($start_date) || !empty($input['priority']))) {
+        $reportsFile = __DIR__ . '/reports.json';
+        $reportsData = file_exists($reportsFile) ? json_decode(file_get_contents($reportsFile), true) : [];
+        if (!is_array($reportsData)) {
+            $reportsData = [];
+        }
+        foreach ($inserted_ids as $tid) {
+            $key = (string)$tid;
+            if (!isset($reportsData[$key]) || !is_array($reportsData[$key])) {
+                $reportsData[$key] = [];
+            }
+            if (!empty($start_date)) {
+                $reportsData[$key]['start_date'] = $start_date;
+            }
+            if (!empty($input['priority'])) {
+                $reportsData[$key]['priority'] = $input['priority'];
+            }
+        }
+        file_put_contents($reportsFile, json_encode($reportsData, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     }
 
     $count = count($inserted_ids);

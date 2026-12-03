@@ -75,17 +75,20 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             /* 送信データ（PHPの api_create_task.php に合わせる） */
-            const taskData = {
+                 const taskData = {
                 title,
                 description,
                 assignees: checkedAssignees,
                 assignee: checkedAssignees,
                 approver: isSelfTask ? approver : null,
+                priority: priority,
                 difficulty_level: parseFloat(difficultyLevel),
                 discomfort_level: parseFloat(discomfortLevel),
                 estimated_hours: 4.0,
+                start_date: startDate,
                 due_date: dueDate
             };
+
 
             try {
                 const response = await fetch("../../backend/api_create_task.php", {
