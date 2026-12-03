@@ -168,27 +168,41 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            // PHPのJSONを画面用データに変換
-            members = result.users.map(user => ({
-                id: Number(user.user_id),
-                name: user.display_name || "名前未設定",
-                department: user.department_name ?? "未取得",
-                score: Number(user.total_score),
-                change: user.change ?? null,
-                shifts: user.shifts ?? null,
-                breakdown: Array.isArray(user.breakdown)
-                    ? user.breakdown
-                    : null,
-                counts: Array.isArray(user.counts)
-                    ? user.counts
-                    : null,
-                workHours: user.work_hours ?? null,
-                busyDays: user.busy_days ?? null,
-                taskCount: user.task_count ?? null,
-                tasks: Array.isArray(user.tasks)
-                    ? user.tasks
-                    : []
-            }))
+            // PHPのJSONを画面用データに変換（シフト分＋タスク分を保持）
+            members = result.users.map(user => {
+                const shiftScore = Number(user.shift_score || 0);
+                const busyScore = Number(user.busy_score || 0);
+                const taskScore = Number(user.task_score || 0);
+                const totalScore = Number(
+                    user.total_score ?? (shiftScore + busyScore + taskScore)
+                );
+
+                return {
+                    id: Number(user.user_id),
+                    name: user.display_name || "名前未設定",
+                    department: user.department_name ?? "未取得",
+                    score: totalScore,
+                    shiftScore,
+                    busyScore,
+                    taskScore,
+                    change: user.change ?? null,
+                    shifts: user.shift_count ?? user.shifts ?? 0,
+                    breakdown: Array.isArray(user.breakdown)
+                        ? user.breakdown
+                        : (shiftScore > 0 || busyScore > 0
+                            ? [shiftScore, 0, 0, 0, busyScore]
+                            : null),
+                    counts: Array.isArray(user.counts)
+                        ? user.counts
+                        : null,
+                    workHours: user.work_hours ?? 0,
+                    busyDays: user.busy_count ?? user.busy_days ?? 0,
+                    taskCount: user.task_count ?? 0,
+                    tasks: Array.isArray(user.tasks)
+                        ? user.tasks
+                        : []
+                };
+            })
             .filter(member =>
                 Number.isFinite(member.id) &&
                 Number.isFinite(member.score)
@@ -335,41 +349,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function buildBreakdownBar(member) {
 
-        if (!Array.isArray(member.breakdown)) {
-            return '<span class="text-muted">未取得</span>';
-        }
+        const shiftTotal =
+            Number(member.shiftScore || 0) + Number(member.busyScore || 0);
+        const taskTotal = Number(member.taskScore || 0);
 
-        const total = member.breakdown.reduce(
-            (sum, value) => sum + Number(value || 0),
-            0
-        );
-
-        if (total <= 0) {
+        if (shiftTotal <= 0 && taskTotal <= 0) {
             return '<span class="text-muted">内訳なし</span>';
         }
 
-        return `
-            <div class="score-breakdown">
-                ${member.breakdown.map((value, index) => {
-                    const width =
-                        Number(value || 0) / total * 100;
+        const parts = [];
+        if (shiftTotal > 0) {
+            parts.push(`シフト ${formatScore(shiftTotal)}pt`);
+        }
+        if (taskTotal > 0) {
+            parts.push(`タスク ${formatScore(taskTotal)}pt (${member.taskCount}件)`);
+        }
 
-                    const label =
-                        breakdownLabels[index] || "その他";
-
-                    const cssClass =
-                        breakdownClasses[index] || "normal";
-
-                    return `
-                        <span
-                            class="breakdown-${cssClass}"
-                            style="width:${width}%"
-                            title="${label}: ${formatScore(value)}pt"
-                        ></span>
-                    `;
-                }).join("")}
-            </div>
-        `;
+        return `<span style="font-size: 0.85rem; color: #334155;">${escapeHtml(parts.join(" / "))}</span>`;
     }
 
     /* =====================================
@@ -708,6 +704,18 @@ document.addEventListener("DOMContentLoaded", () => {
             `).join("")
             : '<li>シフト実績は未取得です。</li>';
 
+             const taskListHtml = member.tasks.length > 0
+            ? member.tasks.map(t => `
+                <li>
+                    <span>
+                        <i class="ranking-detail-dot legend-color normal"></i>
+                        ${escapeHtml(t.name)}（${Number(t.hours || 0).toFixed(1)}時間）
+                    </span>
+                    <strong>+${formatScore(t.points)} pt</strong>
+                </li>
+            `).join("")
+            : '<li>完了済みタスクはまだありません。</li>';
+
         container.innerHTML = `
             <div class="ranking-detail-profile">
 
@@ -738,28 +746,47 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="ranking-detail-section">
                 <h3>
                     スコアの内訳
-                    <small>
-                        （期間別データ未取得）
-                    </small>
+                    <small>（シフト＋タスク）</small>
                 </h3>
 
                 <ul class="ranking-detail-list">
-                    ${breakdownHtml}
+                    <li>
+                        <span>
+                            <i class="ranking-detail-dot legend-color normal"></i>
+                            勤務区分スコア
+                        </span>
+                        <strong>${formatScore(member.shiftScore)} pt</strong>
+                    </li>
+                    <li>
+                        <span>
+                            <i class="ranking-detail-dot legend-color busy"></i>
+                            繁忙期ボーナス
+                        </span>
+                        <strong>${formatScore(member.busyScore)} pt</strong>
+                    </li>
+                    <li>
+                        <span>
+                            <i class="ranking-detail-dot legend-color remote"></i>
+                            完了タスク（${member.taskCount}件）
+                        </span>
+                        <strong>${formatScore(member.taskScore)} pt</strong>
+                    </li>
                 </ul>
             </div>
 
             <div class="ranking-detail-section">
                 <h3>
-                    シフト実績
-                    <small>${formatCount(member.shifts)}</small>
+                    完了タスク一覧
+                    <small>${member.taskCount}件</small>
                 </h3>
 
                 <ul class="ranking-detail-list">
-                    ${countsHtml}
+                    ${taskListHtml}
                 </ul>
             </div>
         `;
     }
+
 
     /* =====================================
        タブ切り替え

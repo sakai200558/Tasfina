@@ -184,31 +184,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextShiftReqMonthBtn) nextShiftReqMonthBtn.addEventListener('click', () => changeShiftReqMonth(1));
 
     // モーダル開閉のイベントリスナー設定
-    if (openPaidLeaveBtn) openPaidLeaveBtn.addEventListener('click', () => paidLeaveModal.classList.remove('hidden'));
+    if (openPaidLeaveBtn) openPaidLeaveBtn.addEventListener('click', () => paidLeaveModal?.classList.remove('hidden'));
     [closePaidLeaveModalBtn, cancelPaidLeaveModalBtn].forEach(btn => {
-        if (btn) btn.addEventListener('click', () => paidLeaveModal.classList.add('hidden'));
+        if (btn) btn.addEventListener('click', () => paidLeaveModal?.classList.add('hidden'));
     });
 
     if (openPreferredModalBtn) {
         openPreferredModalBtn.addEventListener('click', () => {
             shiftReqYM = currentYM;
             renderShiftRequestGrid(shiftReqYM);
-            preferredModal.classList.remove('hidden');
+            preferredModal?.classList.remove('hidden');
         });
     }
     [closePreferredModalBtn, cancelPreferredModalBtn].forEach(btn => {
-        if (btn) btn.addEventListener('click', () => preferredModal.classList.add('hidden'));
+        if (btn) btn.addEventListener('click', () => preferredModal?.classList.add('hidden'));
     });
 
-    if (openBusyModalBtn) openBusyModalBtn.addEventListener('click', () => busyModal.classList.remove('hidden'));
+    if (openBusyModalBtn) openBusyModalBtn.addEventListener('click', () => busyModal?.classList.remove('hidden'));
     [closeBusyModalBtn, cancelBusyModalBtn].forEach(btn => {
-        if (btn) btn.addEventListener('click', () => busyModal.classList.add('hidden'));
+        if (btn) btn.addEventListener('click', () => busyModal?.classList.add('hidden'));
     });
 
     openRouletteModalBtns.forEach(btn => {
         btn.addEventListener('click', async () => {
-            await loadRouletteOptions();
             if (rouletteModal) rouletteModal.classList.remove('hidden');
+            await loadRouletteOptions();
         });
     });
     [closeRouletteModalBtn, cancelRouletteModalBtn].forEach(btn => {
@@ -219,8 +219,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (openApplicationHistoryBtn) {
         openApplicationHistoryBtn.addEventListener('click', async () => {
-            await loadApplications();
             if (applicationHistoryModal) applicationHistoryModal.classList.remove('hidden');
+            await loadApplications();
         });
     }
     [closeApplicationHistoryBtn, closeApplicationHistoryFooterBtn].forEach(btn => {
@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 権限に応じた画面表示切り替え関数
     function applyRoleView(roleCode) {
-        const isAdmin = roleCode === ('3000' || '4000') || roleCode === ('1000' || '2000') || roleCode === 'admin';
+        const isAdmin = roleCode === '3000' || roleCode === '4000' || roleCode === '1000' || roleCode === '2000' || roleCode === 'admin';
         currentIsAdmin = isAdmin;
 
         if (roleSelector) {
@@ -252,18 +252,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- データ取得 & レンダリング ---
-    async function loadShiftData() {
+       async function loadShiftData() {
         try {
-            const res = await fetch(`${SHIFT_API_URL}?action=get_month_data&ym=${currentYM}&user_id=${userId}`);
+            const res = await fetch(`${SHIFT_API_URL}?action=get_month_data&ym=${currentYM}`);
             const data = await res.json();
             if (data.success) {
                 renderCalendar(currentYM, data.shifts, data.busy_days);
-                renderSummary(data.summary);
+                renderSummary(data.shifts);
             }
         } catch (err) {
             console.error('シフトデータ取得エラー:', err);
         }
     }
+
 
     async function loadDashboardInfo() {
         try {
@@ -271,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const todayLabel = document.getElementById('todayDateLabel');
             if (todayLabel) todayLabel.textContent = todayStr;
 
-            const res = await fetch(`${SHIFT_API_URL}?action=get_dashboard_info&today=${todayStr}&user_id=${userId}`);
+            const res = await fetch(`${SHIFT_API_URL}?action=get_dashboard_info&today=${todayStr}`);
             const data = await res.json();
 
             if (data.success) {
@@ -320,8 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : `<option value="">登録部署なし</option>`;
             }
 
-            // 負担スコアから当選確率を算出してテーブル・プレビューへ反映
-           if (rouletteProbTableBody && users.length) {
+            if (rouletteProbTableBody && users.length) {
                 const weights = users.map(u => Math.max(1, 500 - parseFloat(u.burden_score || 0)));
                 const totalW = weights.reduce((a, b) => a + b, 0);
 
@@ -343,20 +343,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     rouletteTopProbText.textContent = `${rowsWithProb[0].prob}%`;
                 }
 
-                // 円形プレビューのグラデーションをDB算出の確率に合わせて更新
                 if (rouletteWheelGauge) {
                     const hexColors = ['#3b82f6', '#818cf8', '#93c5fd', '#d1d5db'];
                     const topThree = rowsWithProb.slice(0, 3);
                     const restProb = Math.max(0, 100 - topThree.reduce((sum, r) => sum + r.prob, 0));
-
-                    const segments = topThree.map((r, i) => ({
-                        prob: r.prob,
-                        color: hexColors[i]
-                    }));
+                    const segments = topThree.map((r, i) => ({ prob: r.prob, color: hexColors[i] }));
                     if (rowsWithProb.length > 3) {
                         segments.push({ prob: restProb, color: hexColors[3] });
                     }
-
                     let currentDeg = 0;
                     const stops = segments.map(seg => {
                         const startDeg = currentDeg;
@@ -364,7 +358,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         currentDeg = endDeg;
                         return `${seg.color} ${startDeg.toFixed(1)}deg ${endDeg.toFixed(1)}deg`;
                     });
-
                     rouletteWheelGauge.style.background = `conic-gradient(${stops.join(', ')})`;
                 }
 
@@ -410,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadApplications() {
         try {
-            const res = await fetch(`${SHIFT_API_URL}?action=get_applications&user_id=${userId}&is_admin=${currentIsAdmin ? '1' : '0'}`);
+            const res = await fetch(`${SHIFT_API_URL}?action=get_applications&is_admin=${currentIsAdmin ? '1' : '0'}`);
             const data = await res.json();
             if (!data.success) return;
 
@@ -567,12 +560,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const fullDate = `${ym}-${dayStr}`;
             const shift = shifts.find(s => s.work_date && s.work_date.startsWith(fullDate));
             const isBusy = busyDays.some(b => b.date === fullDate);
+            const isPending = shift && shift.approval_status === '承認待ち';
 
-            let badgeClass = "bg-blue-50 text-blue-700 border-blue-100";
+            let badgeClass = "bg-blue-50 text-blue-700 border-blue-200";
             let typeName = shift ? shift.status : '';
-            if (typeName === '在宅勤務') badgeClass = "bg-green-50 text-green-700 border-green-100";
-            else if (typeName === '午前休') badgeClass = "bg-orange-50 text-orange-700 border-orange-100";
-            else if (typeName === '休日' || typeName === '有給休暇') badgeClass = "bg-red-50 text-red-700 border-red-100 text-center";
+            if (typeName === '在宅勤務') badgeClass = "bg-green-50 text-green-700 border-green-200";
+            else if (typeName === '午前休') badgeClass = "bg-orange-50 text-orange-700 border-orange-200";
+            else if (typeName === '休日' || typeName === '有給休暇') badgeClass = "bg-red-50 text-red-700 border-red-200 text-center";
+
+            if (isPending) {
+                badgeClass += " opacity-75 border-dashed border-2";
+            }
 
             const cell = document.createElement('div');
             cell.className = `min-h-[90px] p-1.5 bg-white relative border cursor-pointer hover:bg-blue-50/20 ${isBusy ? 'bg-pink-50/40' : ''}`;
@@ -581,14 +579,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${isBusy ? '<span class="text-[10px] text-pink-600 font-bold block">繁忙日</span>' : ''}
                 ${shift ? `
                     <div class="mt-1 ${badgeClass} rounded p-1 text-xs font-medium border">
-                        <div>${typeName}</div>
+                        <div>${isPending ? `(申請中) ${typeName}` : typeName}</div>
                         ${shift.start_time ? `<div class="text-[10px] opacity-75">${shift.start_time.slice(0,5)}～${shift.end_time.slice(0,5)}</div>` : ''}
                     </div>` : ''}
             `;
 
             cell.addEventListener('click', () => {
                 document.getElementById('selectedDateText').textContent = `${year}年${month}月${i}日`;
-                document.getElementById('detailShiftType').textContent = typeName || 'ー';
+                document.getElementById('detailShiftType').textContent = typeName ? (isPending ? `${typeName}（承認待ち）` : typeName) : 'ー';
                 document.getElementById('detailTime').textContent = shift && shift.start_time ? `${shift.start_time.slice(0,5)} ～ ${shift.end_time.slice(0,5)}` : 'ー';
             });
 
@@ -596,15 +594,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function renderSummary(summary) {
+    function renderSummary(shifts) {
         const list = document.getElementById('shiftSummaryList');
         if (!list) return;
         list.innerHTML = '';
 
+        const approvedShifts = (shifts || []).filter(s => s.approval_status === '承認済み');
         const types = ['通常出勤', '在宅勤務', '午前休', '有給休暇', '休日'];
         types.forEach(type => {
-            const found = summary.find(s => s.status_type === type);
-            const count = found ? found.count : 0;
+            const count = approvedShifts.filter(s => s.status === type).length;
             list.innerHTML += `
                 <div class="flex justify-between items-center py-1 border-b border-gray-100">
                     <span class="text-gray-600">${type}</span>
@@ -674,6 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert(result.message || `${items.length}日分の希望シフトを申請しました。`);
                     preferredModal.classList.add('hidden');
                     await loadApplications();
+                    await loadShiftData();
                 } else {
                     alert('エラー: ' + (result.error || '申請に失敗しました。'));
                 }
@@ -727,6 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert(result.message || '有休申請を送信しました。');
                     paidLeaveModal.classList.add('hidden');
                     await loadApplications();
+                    await loadShiftData();
                 } else {
                     alert('エラー: ' + (result.error || '申請に失敗しました。'));
                 }
@@ -845,7 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (result.success) {
                     alert(result.message || 'シフトルーレットによる割り当てが完了しました。');
-                    rouletteModal.classList.add('hidden');
+                    rouletteModal?.classList.add('hidden');
                     await loadShiftData();
                     await loadDashboardInfo();
                 } else {
@@ -861,4 +861,28 @@ document.addEventListener('DOMContentLoaded', () => {
     loadShiftData();
     loadDashboardInfo();
     loadApplications();
+
+        // ★ 「一覧を見る →」ボタンで申請履歴一覧モーダルを確実に開く
+    const openHistoryBtn = document.getElementById('openApplicationHistoryBtn');
+    const historyModalEl = document.getElementById('applicationHistoryModal');
+    const closeHistoryTopBtn = document.getElementById('closeApplicationHistoryBtn');
+    const closeHistoryBottomBtn = document.getElementById('closeApplicationHistoryFooterBtn');
+
+    if (openHistoryBtn && historyModalEl) {
+        openHistoryBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            historyModalEl.classList.remove('hidden');
+                       if (typeof renderApplicationHistoryModal === 'function') {
+                renderApplicationHistoryModal(typeof allApplications !== 'undefined' ? allApplications : []);
+            }
+
+        });
+    }
+    if (closeHistoryTopBtn && historyModalEl) {
+        closeHistoryTopBtn.addEventListener('click', () => historyModalEl.classList.add('hidden'));
+    }
+    if (closeHistoryBottomBtn && historyModalEl) {
+        closeHistoryBottomBtn.addEventListener('click', () => historyModalEl.classList.add('hidden'));
+    }
+
 });

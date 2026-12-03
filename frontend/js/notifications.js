@@ -44,11 +44,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const STORAGE_KEY =
         "tasfina_notifications_demo_v1";
 
+         const API_URL = "../../backend/api_notifications.php";
+
     /* =====================================
        通知種類の設定
     ===================================== */
 
     const notificationTypes = {
+
+        task: {
+            label: "タスク関連",
+            icon: "bi-check2-square"
+        },
 
         shift: {
             label: "シフト関連",
@@ -83,194 +90,39 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     /* =====================================
-       サンプル通知データ
-       ※ フロントエンド確認用
-    ===================================== */
-
-    const sampleNotifications = [
-
-        {
-            id: 1,
-            type: "shift",
-            title: "来月のシフトが確定しました",
-            message:
-                "2026年12月のシフトが確定しました。\n" +
-                "シフト管理画面から勤務予定を確認してください。",
-            date: "2026-11-20T09:30:00",
-            isRead: false
-        },
-
-        {
-            id: 2,
-            type: "leave",
-            title: "有給申請が承認されました",
-            message:
-                "提出した有給休暇の申請が承認されました。\n" +
-                "申請内容はシフト管理画面から確認できます。",
-            date: "2026-11-19T15:20:00",
-            isRead: false
-        },
-
-        {
-            id: 3,
-            type: "chat",
-            title: "新しいチャットメッセージがあります",
-            message:
-                "所属部門のチャットに新しいメッセージが届きました。\n" +
-                "チャット画面から内容を確認してください。",
-            date: "2026-11-19T13:10:00",
-            isRead: false
-        },
-
-        {
-            id: 4,
-            type: "score",
-            title: "負担スコアが更新されました",
-            message:
-                "今月の負担スコアが更新されました。\n" +
-                "ランキング画面から現在のスコアを確認できます。",
-            date: "2026-11-18T18:20:00",
-            isRead: false
-        },
-
-        {
-            id: 5,
-            type: "announcement",
-            title: "システムメンテナンスのお知らせ",
-            message:
-                "Tasfinaのシステムメンテナンスを予定しています。\n" +
-                "作業中は一部機能が利用できない場合があります。\n" +
-                "詳細については管理者からの案内をご確認ください。",
-            date: "2026-11-18T10:00:00",
-            isRead: true
-        },
-
-        {
-            id: 6,
-            type: "shift",
-            title: "シフト希望の提出期限が近づいています",
-            message:
-                "来月の希望シフトの提出期限が近づいています。\n" +
-                "まだ提出していない場合は、シフト管理画面から提出してください。",
-            date: "2026-11-17T09:00:00",
-            isRead: true
-        },
-
-        {
-            id: 7,
-            type: "leave",
-            title: "有給申請にコメントが追加されました",
-            message:
-                "提出した有給申請に管理者からコメントが追加されました。\n" +
-                "申請内容を確認してください。",
-            date: "2026-11-16T14:30:00",
-            isRead: true
-        },
-
-        {
-            id: 8,
-            type: "system",
-            title: "システムのお知らせ",
-            message:
-                "Tasfinaの機能が更新されました。\n" +
-                "引き続きTasfinaをご利用ください。",
-            date: "2026-11-15T11:00:00",
-            isRead: true
-        },
-
-        {
-            id: 9,
-            type: "chat",
-            title: "チャットでメンションされました",
-            message:
-                "所属部門のチャットであなた宛てのメンションがありました。\n" +
-                "チャット画面から確認してください。",
-            date: "2026-11-14T16:40:00",
-            isRead: true
-        },
-
-        {
-            id: 10,
-            type: "score",
-            title: "ランキングが更新されました",
-            message:
-                "所属部門の負担スコアランキングが更新されました。\n" +
-                "ランキング画面から確認できます。",
-            date: "2026-11-13T17:00:00",
-            isRead: true
-        }
-
-    ];
-
-    /* =====================================
-       ローカルストレージ読み込み
-    ===================================== */
-
-    function loadNotifications() {
-
-        try {
-
-            const savedData =
-                localStorage.getItem(STORAGE_KEY);
-
-            if (savedData !== null) {
-
-                const parsedData =
-                    JSON.parse(savedData);
-
-                if (Array.isArray(parsedData)) {
-                    return parsedData;
-                }
-
-            }
-
-        } catch (error) {
-
-            console.error(
-                "通知データ読み込みエラー:",
-                error
-            );
-
-        }
-
-        return sampleNotifications.map(notification => ({
-            ...notification
-        }));
-
-    }
-
-    /* =====================================
        通知データ
     ===================================== */
-
-    let notifications =
-        loadNotifications();
-
+    let notifications = [];
     let currentFilter = "all";
 
     /* =====================================
-       ローカルストレージ保存
+       サーバーから通知読み込み・更新
     ===================================== */
-
-    function saveNotifications() {
-
+    async function loadNotifications() {
         try {
-
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(notifications)
-            );
-
+            const res = await fetch(API_URL);
+            if (!res.ok) throw new Error("通知の取得に失敗しました");
+            const parsedData = await res.json();
+            notifications = Array.isArray(parsedData) ? parsedData : [];
         } catch (error) {
-
-            console.error(
-                "通知データ保存エラー:",
-                error
-            );
-
+            console.error("通知データ読み込みエラー:", error);
+            notifications = [];
         }
-
+        renderNotifications();
     }
+
+    async function postNotificationAction(payload) {
+        try {
+            await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        } catch (error) {
+            console.error("通知データ更新エラー:", error);
+        }
+    }
+
 
     /* =====================================
        日時表示
@@ -599,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         notification.isRead = true;
 
-        saveNotifications();
+        postNotificationAction({ action: "read", id: String(id) });
         renderNotifications();
 
     }
@@ -630,7 +482,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 item => String(item.id) !== String(id)
             );
 
-        saveNotifications();
+         postNotificationAction({ action: "delete", id: String(id) });
         renderNotifications();
 
     }
@@ -821,7 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 notification.isRead = true;
             });
 
-            saveNotifications();
+               postNotificationAction({ action: "read_all" });
             renderNotifications();
 
         }
@@ -853,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     notification => !notification.isRead
                 );
 
-            saveNotifications();
+             postNotificationAction({ action: "delete_read" });
             renderNotifications();
 
         }
@@ -863,6 +715,6 @@ document.addEventListener("DOMContentLoaded", () => {
        初期表示
     ===================================== */
 
-    renderNotifications();
+  loadNotifications();
 
 });

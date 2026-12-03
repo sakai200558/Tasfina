@@ -9,7 +9,7 @@
 ======================================== */
 
 .gantt-page {
-    background: #ffffff;
+    background: transparent;
     color: #17213a;
 }
 
@@ -96,10 +96,11 @@
 
     margin-bottom: 16px;
 
-    background-color: #f8fafc;
+    background-color: #ffffff;
 
-    border: 1px solid #dce3ed;
-    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 
@@ -459,31 +460,31 @@
 }
 
 
-/* 完了済み：灰色 */
+/* 完了済み：淡いスレートグレー（シフトの休日・完了バッジと同系色） */
 
 .legend-completed {
-    background-color: #9ca3af;
-    border-color: #6b7280;
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
 
-    color: #ffffff;
+    color: #475569;
 
-    font-size: 12px;
+    font-size: 11px;
 }
 
 
-/* 自分のタスク：緑色 */
+/* 自分のタスク：淡いエメラルドグリーン（シフトの在宅勤務と同系色） */
 
 .legend-mine {
-    background-color: #86d6ae;
-    border-color: #36a574;
+    background-color: #ecfdf5;
+    border-color: #6ee7b7;
 }
 
 
-/* その他のタスク：青色 */
+/* その他のタスク：淡いスカイブルー（シフトの通常出勤と同系色） */
 
 .legend-other {
-    background-color: #63b1fa;
-    border-color: #3b93e8;
+    background-color: #eff6ff;
+    border-color: #93c5fd;
 }
 
 
@@ -742,20 +743,20 @@
 .gantt-task-bar {
     position: absolute;
 
-    top: 13px;
-    height: 28px;
+    top: 12px;
+    height: 30px;
 
     display: flex;
     align-items: center;
 
-    padding: 0 9px;
+    padding: 0 11px;
 
-    border-radius: 5px;
+    border-radius: 8px;
 
-    background: #63b1fa;
-    border: 1px solid #3b93e8;
+    background: #eff6ff;
+    border: 1px solid #93c5fd;
 
-    color: #12365a;
+    color: #1d4ed8;
 
     overflow: hidden;
 
@@ -765,14 +766,15 @@
 
     transition:
         background-color 0.2s,
-        box-shadow 0.2s;
+        box-shadow 0.2s,
+        transform 0.15s;
 }
 
 .gantt-task-bar:hover {
-    background: #459cf0;
+    background: #dbeafe;
 
     box-shadow:
-        0 2px 6px rgba(0, 101, 200, 0.2);
+        0 2px 8px rgba(37, 99, 235, 0.14);
 }
 
 .gantt-task-bar:focus-visible {
@@ -798,62 +800,62 @@
 
 
 /* ========================================
-   その他の未完了タスク：青色
+   その他の未完了タスク：淡いスカイブルー
 ======================================== */
 
 .gantt-task-bar.is-other {
-    background-color: #63b1fa;
+    background-color: #eff6ff;
 
-    border-color: #3b93e8;
+    border-color: #93c5fd;
 
-    color: #12365a;
+    color: #1d4ed8;
 }
 
 .gantt-task-bar.is-other:hover {
-    background-color: #459cf0;
+    background-color: #dbeafe;
 
     box-shadow:
-        0 2px 6px rgba(0, 101, 200, 0.2);
+        0 2px 8px rgba(37, 99, 235, 0.14);
 }
 
 
 /* ========================================
-   自分の未完了タスク：緑色
+   自分の未完了タスク：淡いエメラルドグリーン
 ======================================== */
 
 .gantt-task-bar.is-mine {
-    background-color: #86d6ae;
+    background-color: #ecfdf5;
 
-    border-color: #36a574;
+    border-color: #6ee7b7;
 
-    color: #145b3c;
+    color: #047857;
 }
 
 .gantt-task-bar.is-mine:hover {
-    background-color: #63c995;
+    background-color: #d1fae5;
 
     box-shadow:
-        0 2px 6px rgba(54, 165, 116, 0.25);
+        0 2px 8px rgba(5, 150, 105, 0.15);
 }
 
 
 /* ========================================
-   完了済みタスク：灰色
+   完了済みタスク：淡いスレートグレー
 ======================================== */
 
 .gantt-task-bar.is-completed {
-    background-color: #9ca3af;
+    background-color: #f1f5f9;
 
-    border-color: #6b7280;
+    border-color: #cbd5e1;
 
-    color: #ffffff;
+    color: #475569;
 }
 
 .gantt-task-bar.is-completed:hover {
-    background-color: #858d99;
+    background-color: #e2e8f0;
 
     box-shadow:
-        0 2px 6px rgba(107, 114, 128, 0.25);
+        0 2px 8px rgba(71, 85, 105, 0.12);
 }
 
 
@@ -870,7 +872,7 @@
 
     flex-shrink: 0;
 
-    color: #ffffff;
+    color: #64748b;
 }
 
 

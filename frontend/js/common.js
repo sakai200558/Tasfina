@@ -147,3 +147,37 @@ async function loadModal(containerId, path) {
 
     return container;
 }
+
+/* ========================================
+   ヘッダー通知ベルの未読バッジ更新
+======================================== */
+async function updateHeaderNotificationBadge() {
+    try {
+        // バッジ要素がDOMに挿入されるまで最大数回待機（header.htmlの非同期読み込み対応）
+        let badge = document.getElementById("headerNotificationBadge");
+        for (let i = 0; i < 20 && !badge; i++) {
+            await new Promise(resolve => setTimeout(resolve, 100));
+            badge = document.getElementById("headerNotificationBadge");
+        }
+        if (!badge) return;
+
+        const res = await fetch("../../backend/api_notifications.php");
+        if (!res.ok) return;
+
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+
+        const unreadCount = data.filter(n => !n.isRead).length;
+        if (unreadCount > 0) {
+            badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+            badge.style.display = "inline-flex";
+        } else {
+            badge.style.display = "none";
+        }
+    } catch (e) {
+        // 未ログイン画面などでは何もしない
+    }
+}
+
+document.addEventListener("DOMContentLoaded", updateHeaderNotificationBadge);
+
