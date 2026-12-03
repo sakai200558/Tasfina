@@ -1,6 +1,6 @@
+
 <!DOCTYPE html>
 <html lang="ja">
-
 
 <head>
     <meta charset="UTF-8">
@@ -48,7 +48,6 @@
     <script src="../js/org-chart.js" defer></script>
 </head>
 
-
 <body>
 
     <!-- 共通ヘッダー -->
@@ -72,6 +71,7 @@
                     <!-- 検索 -->
                     <div class="org-search">
                         <i class="bi bi-search"></i>
+
                         <input
                             type="search"
                             id="orgSearch"
@@ -106,6 +106,7 @@
                     <!-- 部門追加 -->
                     <a
                         href="groups-new.html"
+                        id="orgAddButton"
                         class="btn btn-primary org-add-button"
                     >
                         <i class="bi bi-plus-lg"></i>
@@ -116,18 +117,93 @@
 
             </div>
 
+            <!-- グループ情報 -->
+            <div
+                id="orgGroupInfo"
+                class="org-group-info"
+                hidden
+            >
+                <div class="org-group-name">
+                    <i class="bi bi-building"></i>
+                    <span id="orgGroupName">－</span>
+                </div>
+
+                <div class="org-group-summary">
+                    <span>
+                        <i class="bi bi-diagram-3"></i>
+                        部門数：
+                        <strong id="orgDepartmentCount">－</strong>
+                    </span>
+
+                    <span>
+                        <i class="bi bi-people-fill"></i>
+                        メンバー数：
+                        <strong id="orgMemberCount">－</strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- エラー表示 -->
+            <div
+                id="orgError"
+                class="alert alert-danger"
+                role="alert"
+                hidden
+            ></div>
+
             <!-- 組織図と詳細情報 -->
             <div class="org-content-layout">
 
                 <!-- 左側：組織図 -->
                 <section class="org-chart-area">
 
+                    <!-- 読み込み中 -->
+                    <div
+                        id="orgLoading"
+                        class="org-loading"
+                        role="status"
+                        hidden
+                    >
+                        <div
+                            class="spinner-border text-primary"
+                            aria-hidden="true"
+                        ></div>
+
+                        <p>組織図を読み込んでいます...</p>
+                    </div>
+
+                    <!-- 組織図本体 -->
                     <div
                         id="organizationTree"
                         class="organization-tree"
                         aria-label="組織図"
                     ></div>
 
+                    <!-- 部門未登録 -->
+                    <div
+                        id="orgEmpty"
+                        class="org-empty"
+                        hidden
+                    >
+                        <i class="bi bi-diagram-3"></i>
+
+                        <h3>部門が登録されていません</h3>
+
+                        <p>
+                            部門を追加すると、
+                            ここに組織図が表示されます。
+                        </p>
+
+                        <a
+                            href="groups-new.html"
+                            class="btn btn-primary"
+                        >
+                            <i class="bi bi-plus-lg"></i>
+                            部門を追加
+                        </a>
+                    </div>
+
+                    <!-- 検索結果なし -->
                     <p
                         id="orgNoResults"
                         class="org-no-results"
@@ -149,6 +225,7 @@
                             type="button"
                             id="editMemberButton"
                             class="btn btn-outline-primary"
+                            disabled
                         >
                             <i class="bi bi-pencil-fill"></i>
                             編集
@@ -156,100 +233,120 @@
 
                     </div>
 
-                    <!-- プロフィール -->
-                    <div class="org-profile">
+                    <!-- メンバー未選択 -->
+                    <div
+                        id="orgDetailEmpty"
+                        class="org-detail-empty"
+                    >
+                        <i class="bi bi-person-circle"></i>
 
-                        <div class="org-profile-avatar">
-                            <i class="bi bi-person-fill"></i>
-                        </div>
-
-                        <div>
-                            <h3 id="detailName">
-                                田中 美咲
-                            </h3>
-
-                            <p id="detailReading">
-                                たなか みさき
-                            </p>
-                        </div>
-
+                        <p>
+                            組織図からメンバーを選択してください。
+                        </p>
                     </div>
 
-                    <!-- 基本情報 -->
-                    <dl class="org-member-info">
+                    <!-- メンバー詳細本体 -->
+                    <div id="orgDetailContent" hidden>
 
-                        <div>
-                            <dt>所属</dt>
-                            <dd id="detailDepartment">営業部</dd>
-                        </div>
+                        <!-- プロフィール -->
+                        <div class="org-profile">
 
-                        <div>
-                            <dt>役職</dt>
-                            <dd id="detailRole">部門管理者</dd>
-                        </div>
-
-                        <div>
-                            <dt>社員番号</dt>
-                            <dd id="detailEmployeeId">S001</dd>
-                        </div>
-
-                        <div>
-                            <dt>メールアドレス</dt>
-                            <dd id="detailEmail">
-                                misaki.tanaka@tasfina.jp
-                            </dd>
-                        </div>
-
-                    </dl>
-
-                    <!-- シフト状況 -->
-                    <section class="org-shift-section">
-
-                        <h3>シフト状況（今月）</h3>
-
-                        <div
-                            id="detailShiftList"
-                            class="org-shift-list"
-                        ></div>
-
-                    </section>
-
-                    <!-- 負担スコア -->
-                    <section class="org-score-section">
-
-                        <h3>負担スコア</h3>
-
-                        <div class="org-score-content">
-
-                            <div class="org-score-value">
-                                <strong id="detailScore">
-                                    2.1
-                                </strong>
-                                <span>pt</span>
+                            <div class="org-profile-avatar">
+                                <i class="bi bi-person-fill"></i>
                             </div>
+
+                            <div>
+                                <h3 id="detailName">－</h3>
+
+                                <p id="detailReading">－</p>
+                            </div>
+
+                        </div>
+
+                        <!-- 基本情報 -->
+                        <dl class="org-member-info">
+
+                            <div>
+                                <dt>所属</dt>
+                                <dd id="detailDepartment">－</dd>
+                            </div>
+
+                            <div>
+                                <dt>部門内の役割</dt>
+                                <dd id="detailRole">－</dd>
+                            </div>
+
+                            <div>
+                                <dt>役職</dt>
+                                <dd id="detailJobTitle">－</dd>
+                            </div>
+
+                            <div>
+                                <dt>ユーザーID</dt>
+                                <dd id="detailEmployeeId">－</dd>
+                            </div>
+
+                            <div>
+                                <dt>メールアドレス</dt>
+                                <dd id="detailEmail">未取得</dd>
+                            </div>
+
+                        </dl>
+
+                        <!-- シフト状況 -->
+                        <section class="org-shift-section">
+
+                            <h3>シフト状況（今月）</h3>
 
                             <div
-                                id="detailScoreChange"
-                                class="org-score-change"
+                                id="detailShiftList"
+                                class="org-shift-list"
                             >
-                                <i class="bi bi-arrow-down"></i>
-                                <span>-0.3</span>
-                                <small>（前月比）</small>
+                                <p class="org-unavailable">
+                                    シフト情報は未取得です。
+                                </p>
                             </div>
 
-                        </div>
+                        </section>
 
-                    </section>
+                        <!-- 負担スコア -->
+                        <section class="org-score-section">
 
-                    <!-- シフト詳細 -->
-                    <a
-                        href="shifts.html"
-                        id="memberShiftLink"
-                        class="btn btn-outline-primary org-shift-button"
-                    >
-                        <i class="bi bi-calendar-week"></i>
-                        メンバーのシフト詳細を見る
-                    </a>
+                            <h3>負担スコア</h3>
+
+                            <div class="org-score-content">
+
+                                <div class="org-score-value">
+                                    <strong id="detailScore">
+                                        －
+                                    </strong>
+                                    <span>pt</span>
+                                </div>
+
+                                <div
+                                    id="detailScoreChange"
+                                    class="org-score-change"
+                                >
+                                    <span>－</span>
+                                    <small>（前月比）</small>
+                                </div>
+
+                            </div>
+
+                        </section>
+
+                        <!-- シフト詳細 -->
+                        <a
+                            id="memberShiftLink"
+                            class="btn btn-outline-primary org-shift-button disabled"
+                            aria-disabled="true"
+                            tabindex="-1"
+                        >
+                            <i class="bi bi-calendar-week"></i>
+                            メンバーのシフト詳細を見る
+                        </a>
+
+                    </div>
 
                 </aside>
 
@@ -258,9 +355,6 @@
         </main>
 
     </div>
-
-    <!-- Bootstrap JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

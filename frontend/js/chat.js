@@ -216,6 +216,149 @@ document.addEventListener("DOMContentLoaded", () => {
         ) ?? null;
     }
 
+    const ICON_URL = "../../backend/chat_icon.php";
+    const ICON_NAMES = new Set(["people-fill", "person-fill", "person-workspace", "code-slash", "code-square", "laptop", "pc-display", "display", "briefcase-fill", "building", "calendar-event-fill", "calendar-check-fill", "chat-dots-fill", "chat-left-text-fill", "star-fill", "heart-fill", "cup-hot-fill", "gear-fill", "flag-fill", "book-fill", "mortarboard-fill", "lightbulb-fill", "clipboard-check-fill", "check-circle-fill", "diagram-3-fill", "globe", "rocket-takeoff-fill", "palette-fill", "music-note-beamed", "camera-fill", "image-fill", "bell-fill", "folder-fill", "shield-fill", "tools", "trophy-fill", "house-fill", "clock-fill", "graph-up", "kanban-fill"]);
+    const iconEditors = {};
+
+    function iconColor(value) {
+        return /^#[0-9a-f]{6}$/i.test(value || "") ? value : "#5085c5";
+    }
+
+    function roomIconUrl(room) {
+
+    if (!room) {
+        return "";
+    }
+
+    if (room.icon_url) {
+        return room.icon_url;
+    }
+
+    return `${ICON_URL}?${new URLSearchParams({
+        room_id: String(room.id)
+    })}`;
+}
+
+    function paintAvatar(avatar, room, imageUrl = null) {
+        if (!avatar) return;
+        const type = room?.type === "group" && ["preset", "image"].includes(room.icon_type) ? room.icon_type : "default";
+        const name = type === "preset" && ICON_NAMES.has(room.icon_name) ? `bi-${room.icon_name}` : getRoomIcon(room);
+        const url = type === "image" ? (imageUrl || (room.id ? roomIconUrl(room) : "")) : "";
+        avatar.dataset.iconType = type;
+        avatar.style.setProperty("--chat-icon-color", iconColor(room?.icon_color));
+        let icon = avatar.querySelector("i");
+        if (!icon) { icon = document.createElement("i"); avatar.append(icon); }
+        icon.className = `bi ${name}`;
+        let img = avatar.querySelector("img");
+        if (!img) { img = document.createElement("img"); img.className = "chat-avatar-image"; img.alt = ""; avatar.append(img); }
+        icon.hidden = Boolean(url);
+        img.hidden = !url;
+        img.onload = () => {
+    if (img.getAttribute("src")) {
+        img.hidden = false;
+        icon.hidden = true;
+    }
+};
+
+img.onerror = () => {
+    img.hidden = true;
+    icon.hidden = false;
+};
+        if (url) { if (img.getAttribute("src") !== url) img.src = url; }
+        else img.removeAttribute("src");
+    }
+
+    function setupIconEditor(prefix) {
+        const e = {};
+
+for (const key of ["Settings", "Preview", "Preset", "Grid", "Name", "Color", "Image", "File", "Error"]) {
+    e[key] = get(prefix + "Icon" + key);
+}
+
+const typeRadios = Array.from(
+    document.querySelectorAll(
+        `input[name="${prefix}IconType"]`
+    )
+);
+
+e.Type = {
+    get value() {
+        return typeRadios.find(radio => radio.checked)?.value || "default";
+    },
+
+    set value(value) {
+        typeRadios.forEach(radio => {
+            radio.checked = radio.value === value;
+        });
+    },
+
+    addEventListener(eventName, handler) {
+        typeRadios.forEach(radio => {
+            radio.addEventListener(eventName, handler);
+        });
+    }
+};
+        e.room = null;
+        e.url = null;
+        e.refresh = () => {
+            const type = e.Type.value;
+            e.Preset.hidden = type !== "preset";
+            e.Image.hidden = type !== "image";
+            for (const button of e.Grid.querySelectorAll("[data-icon]")) button.setAttribute("aria-pressed", String(button.dataset.icon === e.Name.value));
+            paintAvatar(e.Preview, {type: "group", icon_type: type, icon_name: e.Name.value, icon_color: e.Color.value}, e.url || (e.room?.icon_type === "image" ? roomIconUrl(e.room) : null));
+        };
+        e.release = () => { if (e.url) URL.revokeObjectURL(e.url); e.url = null; };
+        e.reset = (room = null) => {
+            e.release(); e.room = room;
+            e.Type.value = room?.icon_type || "default";
+            e.Name.value = ICON_NAMES.has(room?.icon_name) ? room.icon_name : "people-fill";
+            e.Color.value = iconColor(room?.icon_color);
+            e.File.value = ""; clearError(e.Error); e.refresh();
+        };
+        e.Type.addEventListener("change", () => { clearError(e.Error); e.refresh(); });
+        e.Color.addEventListener("input", e.refresh);
+        e.Grid.addEventListener("click", event => {
+            const button = event.target.closest("[data-icon]");
+            if (!button || !ICON_NAMES.has(button.dataset.icon)) return;
+            e.Name.value = button.dataset.icon; e.refresh();
+        });
+        e.File.addEventListener("change", () => {
+            e.release(); clearError(e.Error);
+            const file = e.File.files[0];
+            if (file) {
+                if (!validIconFile(file)) { e.File.value = ""; showError("JPG・PNG・WebP形式、5MB以内の画像を選択してください。", e.Error); }
+                else e.url = URL.createObjectURL(file);
+            }
+            e.refresh();
+        });
+        iconEditors[prefix] = e;
+        get(prefix + "Modal").addEventListener("hidden.bs.modal", () => e.reset());
+        return e;
+    }
+
+    function validIconFile(file) {
+        return file && ["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size > 0 && file.size <= 5 * 1024 * 1024;
+    }
+
+    async function appendIconData(form, e) {
+        const type = e.Type.value;
+        form.set("icon_type", type);
+        if (type === "preset") {
+            form.set("icon_name", e.Name.value);
+            form.set("icon_color", iconColor(e.Color.value));
+        }
+        if (type === "image") {
+            const file = e.File.files[0];
+            if (!file && e.room?.icon_type === "image") return;
+            if (!validIconFile(file)) throw new Error("JPG・PNG・WebP形式、5MB以内の画像を選択してください。");
+            const bitmap = await createImageBitmap(file);
+            const valid = bitmap.width <= 4096 && bitmap.height <= 4096;
+            bitmap.close();
+            if (!valid) throw new Error("画像は縦横4096px以内にしてください。");
+            form.set("icon_file", file);
+        }
+    }
+
     function getRoomIcon(room) {
 
         return room?.type === "group"
@@ -738,6 +881,10 @@ document.addEventListener("DOMContentLoaded", () => {
             `;
 
         }).join("");
+        for (const button of chatList.querySelectorAll("[data-room-id]")) {
+            const room = rooms.find(item => sameId(item.id, button.dataset.roomId));
+            paintAvatar(button.querySelector(".chat-avatar"), room);
+        }
     }
 
     /* ========================================
@@ -884,6 +1031,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const room = getCurrentRoom();
 
+        paintAvatar(get("conversationAvatar"), room);
+        paintAvatar(get("infoChatAvatar"), room);
+
         if (!room) {
 
             conversationIcon.className =
@@ -911,11 +1061,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const count = Number(room.member_count) || 0;
 
-        conversationIcon.className =
-            `bi ${getRoomIcon(room)}`;
 
-        infoChatIcon.className =
-            `bi ${getRoomIcon(room)}`;
 
         conversationName.textContent = room.name;
 
@@ -1654,6 +1800,7 @@ document.addEventListener("DOMContentLoaded", () => {
     async function prepareNewChat() {
 
         newChatForm.reset();
+        iconEditors.newChat.reset();
 
         directChatType.checked = true;
 
@@ -1693,6 +1840,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const isGroup = groupChatType.checked;
 
         groupChatFields.hidden = !isGroup;
+        iconEditors.newChat.Settings.hidden = !isGroup;
+        iconEditors.newChat.Settings.disabled = !isGroup || isCreating;
 
         newChatName.disabled = !isGroup;
 
@@ -1921,23 +2070,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            const data = await requestApi("create", {
-
-                method: "POST",
-
-                data: {
-
-                    type: type,
-
-                    name: type === "group" ? name : "",
-
-                    description: type === "group"
-                        ? description
-                        : "",
-
-                    user_ids: userIds
-                }
-            });
+            const formData = new FormData();
+            formData.set("type", type);
+            formData.set("name", type === "group" ? name : "");
+            formData.set("description", type === "group" ? description : "");
+            userIds.forEach(id => formData.append("user_ids[]", String(id)));
+            if (type === "group") await appendIconData(formData, iconEditors.newChat);
+            const data = await requestApi("create", {method: "POST", formData});
 
             created = true;
 
@@ -2119,6 +2258,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const room = getCurrentRoom();
         if (!room || editChatButton.disabled) return;
         editRoomId = String(room.id);
+        iconEditors.editChat.Settings.hidden = false;
+        iconEditors.editChat.Settings.disabled = false;
+        iconEditors.editChat.reset(room);
         editChatName.value = room.name ?? "";
         editChatDescription.value = room.description ?? "";
         clearError(editChatError);
@@ -2145,15 +2287,18 @@ document.addEventListener("DOMContentLoaded", () => {
         updateControls();
         let saved = false;
         try {
-            const data = await requestApi("update_room", {
-                method: "POST",
-                data: { room_id: roomId, name, description }
-            });
+            const formData = new FormData();
+            formData.set("room_id", roomId);
+            formData.set("name", name);
+            formData.set("description", description);
+            await appendIconData(formData, iconEditors.editChat);
+            const data = await requestApi("update_room", {method: "POST", formData});
             saved = true;
             const updatedRoom = rooms.find(item => sameId(item.id, roomId));
             if (updatedRoom) {
                 updatedRoom.name = data.name;
                 updatedRoom.description = data.description;
+                for (const key of ["icon_type", "icon_name", "icon_color", "icon_version"]) updatedRoom[key] = data[key];
             }
             bootstrap.Modal.getOrCreateInstance(editChatModal).hide();
             renderRooms();
@@ -3197,6 +3342,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    setupIconEditor("newChat");
+    setupIconEditor("editChat");
     initialize();
 
 });
