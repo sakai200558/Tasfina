@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -62,6 +61,27 @@
 
                 <section class="groups-panel groups-form-panel">
 
+                    <!-- エラーメッセージ -->
+                    <div
+                        id="departmentError"
+                        class="alert alert-danger d-none"
+                        role="alert"
+                    ></div>
+
+                    <!-- 読み込みメッセージ -->
+                    <div
+                        id="departmentLoading"
+                        class="alert alert-info"
+                        role="status"
+                    >
+                        <span
+                            class="spinner-border spinner-border-sm me-2"
+                            aria-hidden="true"
+                        ></span>
+
+                        部門・ユーザー情報を取得しています。
+                    </div>
+
                     <form id="departmentForm">
 
                         <!-- =========================
@@ -111,22 +131,11 @@
                                 id="parentDepartment"
                                 class="form-select"
                                 required
+                                disabled
                             >
 
                                 <option value="root">
                                     なし（最上位の部門として作成）
-                                </option>
-
-                                <option value="sales">
-                                    営業部
-                                </option>
-
-                                <option value="development">
-                                    開発部
-                                </option>
-
-                                <option value="support">
-                                    サポート部
                                 </option>
 
                             </select>
@@ -178,32 +187,21 @@
                                 <select
                                     id="departmentManager"
                                     class="form-select"
+                                    disabled
                                 >
 
                                     <option value="">
                                         選択してください
                                     </option>
 
-                                    <option value="田中 美咲">
-                                        田中 美咲
-                                    </option>
-
-                                    <option value="佐藤 花子">
-                                        佐藤 花子
-                                    </option>
-
-                                    <option value="伊藤 翔">
-                                        伊藤 翔
-                                    </option>
-
-                                    <option value="高橋 健">
-                                        高橋 健
-                                    </option>
-
                                 </select>
 
                                 <p class="groups-help">
-                                    ※ 後から変更することも可能です。
+                                    ※ 登録されている全ユーザーから選択できます。
+                                </p>
+
+                                <p class="groups-help">
+                                    ※ 管理者は部門メンバーにも自動追加されます。
                                 </p>
 
                             </div>
@@ -229,6 +227,7 @@
                                         id="memberSearch"
                                         class="form-control"
                                         placeholder="メンバー名で検索"
+                                        disabled
                                     >
 
                                 </div>
@@ -239,59 +238,19 @@
                                     id="memberList"
                                 >
 
-                                    <label class="member-option">
-
-                                        <input
-                                            type="checkbox"
-                                            value="田中 美咲"
-                                        >
-
-                                        <span>
-                                            田中 美咲（営業部）
-                                        </span>
-
-                                    </label>
-
-                                    <label class="member-option">
-
-                                        <input
-                                            type="checkbox"
-                                            value="佐藤 花子"
-                                        >
-
-                                        <span>
-                                            佐藤 花子（開発部）
-                                        </span>
-
-                                    </label>
-
-                                    <label class="member-option">
-
-                                        <input
-                                            type="checkbox"
-                                            value="伊藤 翔"
-                                        >
-
-                                        <span>
-                                            伊藤 翔（開発部）
-                                        </span>
-
-                                    </label>
-
-                                    <label class="member-option">
-
-                                        <input
-                                            type="checkbox"
-                                            value="高橋 健"
-                                        >
-
-                                        <span>
-                                            高橋 健（営業部）
-                                        </span>
-
-                                    </label>
+                                    <div class="p-3 text-secondary small">
+                                        ユーザー情報を取得しています。
+                                    </div>
 
                                 </div>
+
+                                <!-- 選択人数 -->
+                                <p class="groups-help">
+
+                                    選択中：
+                                    <span id="selectedMemberCount">0</span>名
+
+                                </p>
 
                             </div>
 
@@ -313,6 +272,7 @@
                             <button
                                 type="submit"
                                 class="btn btn-primary"
+                                disabled
                             >
 
                                 <i class="bi bi-plus-lg"></i>
