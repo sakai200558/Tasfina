@@ -226,7 +226,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 let matchesTab = false;
 
                 if (activeTab === "pending") {
-                    matchesTab = task.status === "承認待ち" || task.status === "工数変更承認待ち" || task.status === "辞退申請中" || task.status === "削除申請中";
+                    const isRelated = (task.category === "mine" || task.category === "requested" || task.category === "approver");
+                    matchesTab = isRelated && (task.status === "承認待ち" || task.status === "工数変更承認待ち" || task.status === "辞退申請中" || task.status === "削除申請中");
                 } else if (activeTab === "completed") {
                     matchesTab = task.category === "mine" && task.status === "完了";
                 } else if (activeTab === "others") {

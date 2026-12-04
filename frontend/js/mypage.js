@@ -3,16 +3,16 @@
    Tasfina マイページ専用JavaScript
 ======================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
 
     /* ========================================
        ログイン中のユーザー情報取得
     ======================================== */
 
-    loadMyPageUser();
-    loadMyPageTasks();
-    loadMyPageBurdenScore();
-    loadMyPageLatestNotice();
+    await loadMyPageUser();
+    await loadMyPageTasks();
+    await loadMyPageBurdenScore();
+    await loadMyPageLatestNotice();
 
     /* ========================================
        所属部門コードのコピー
@@ -434,7 +434,7 @@ async function loadMyPageTasks() {
         }
 
         /* =====================================
-           未完了・有効な担当タスク（完了・辞退済みを除外）
+           進行中の担当タスク（完了・辞退・承認待ち系を除外）
         ===================================== */
 
         const activeTasks = result.tasks.filter(task => {
@@ -444,7 +444,16 @@ async function loadMyPageTasks() {
                 "closed",
                 "完了",
                 "declined",
-                "辞退済み"
+                "辞退済み",
+                "pending",
+                "hours_pending",
+                "hours_change_pending",
+                "decline_pending",
+                "delete_pending",
+                "承認待ち",
+                "工数変更承認待ち",
+                "辞退申請中",
+                "削除申請中"
             ].includes(task.status);
         });
 
@@ -452,8 +461,12 @@ async function loadMyPageTasks() {
            担当タスク件数
         ===================================== */
 
+        const displayAssignedCount = typeof result.assigned_count === "number"
+            ? result.assigned_count
+            : activeTasks.length;
+
         taskCountElement.textContent =
-            `${activeTasks.length}件`;
+            `${displayAssignedCount}件`;
 
         /* =====================================
            承認待ち件数
