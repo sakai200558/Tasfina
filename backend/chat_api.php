@@ -7,6 +7,10 @@
 
 session_start();
 
+/* 通知機能の読み込み */
+require_once __DIR__ . "/api_notifications.php";
+
+
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 
@@ -67,6 +71,251 @@ function fail($message, $status = 400)
 /* ========================================
    チャット参加者確認
 ======================================== */
+/* ========================================
+   チャット通知生成
+======================================== */
+
+function sendChatNotifications(
+    $pdo,
+    $roomId,
+    $senderId,
+    $senderName,
+    $message,
+    $fileInfo = null
+) {
+
+    /* ========================================
+       チャット情報取得
+    ======================================== */
+
+    $stmt = $pdo->prepare("
+        SELECT
+            id,
+            name,
+            type
+        FROM chat_rooms
+        WHERE id = ?
+        LIMIT 1
+    ");
+
+    $stmt->execute([
+        $roomId
+    ]);
+
+    $room = $stmt->fetch(
+        PDO::FETCH_ASSOC
+    );
+
+    if (!$room) {
+        return;
+    }
+
+
+    /* ========================================
+       通知対象者取得
+
+       送信者自身は対象外
+    ======================================== */
+
+    $stmt = $pdo->prepare("
+        SELECT DISTINCT
+            cm.user_id
+        FROM chat_members AS cm
+        INNER JOIN users AS u
+            ON u.user_id = cm.user_id
+        WHERE cm.room_id = ?
+          AND cm.user_id <> ?
+    ");
+
+    $stmt->execute([
+        $roomId,
+        $senderId
+    ]);
+
+    $recipientIds = $stmt->fetchAll(
+        PDO::FETCH_COLUMN
+    );
+
+    if (empty($recipientIds)) {
+        return;
+    }
+
+
+    /* ========================================
+       送信者名確認
+    ======================================== */
+
+    $senderName = trim(
+        (string)$senderName
+    );
+
+    if ($senderName === "") {
+
+        $senderName =
+            "ユーザー" . $senderId;
+    }
+
+
+    /* ========================================
+       メッセージのプレビュー作成
+    ======================================== */
+
+    $preview = trim(
+        (string)$message
+    );
+
+    /* 改行や連続した空白を整理 */
+
+    $preview = preg_replace(
+        '/\s+/u',
+        ' ',
+        $preview
+    ) ?? $preview;
+
+    /* 最大100文字 */
+
+    if (mb_strlen($preview) > 100) {
+
+        $preview =
+            mb_substr(
+                $preview,
+                0,
+                100
+            ) . "…";
+    }
+
+
+    /* ========================================
+       添付ファイルの通知文作成
+    ======================================== */
+
+    if ($fileInfo !== null) {
+
+        $mimeType =
+            $fileInfo["mime_type"] ?? "";
+
+        $fileName =
+            $fileInfo["original_name"] ??
+            "添付ファイル";
+
+        if (mb_strlen($fileName) > 60) {
+
+            $fileName =
+                mb_substr(
+                    $fileName,
+                    0,
+                    60
+                ) . "…";
+        }
+
+        if (
+            strpos(
+                $mimeType,
+                "image/"
+            ) === 0
+        ) {
+
+            $attachmentText =
+                "画像が送信されました。";
+
+        } else {
+
+            $attachmentText =
+                "ファイルが送信されました。"
+                . "（" . $fileName . "）";
+        }
+
+        if ($preview !== "") {
+
+            $preview .=
+                "\n" . $attachmentText;
+
+        } else {
+
+            $preview =
+                $attachmentText;
+        }
+    }
+
+
+    /* ========================================
+       通知タイトル・本文作成
+    ======================================== */
+
+    if ($room["type"] === "group") {
+
+        /* グループチャット */
+
+        $roomName = trim(
+            (string)($room["name"] ?? "")
+        );
+
+        if ($roomName === "") {
+
+            $roomName =
+                "グループチャット";
+        }
+
+        $title =
+            "グループチャットの新着メッセージ";
+
+        $notificationMessage =
+            "【" . $roomName . "】\n" .
+            $senderName .
+            "さんからメッセージが届きました。";
+
+    } else {
+
+        /* 個人チャット */
+
+        $title =
+            "新しいチャットメッセージ";
+
+        $notificationMessage =
+            $senderName .
+            "さんからメッセージが届きました。";
+    }
+
+    if ($preview !== "") {
+
+        $notificationMessage .=
+            "\n" . $preview;
+    }
+
+
+    /* ========================================
+       対象者全員に通知を生成
+    ======================================== */
+
+    foreach ($recipientIds as $recipientId) {
+
+        $recipientId = (int)$recipientId;
+
+        if (
+            $recipientId <= 0 ||
+            $recipientId === (int)$senderId
+        ) {
+            continue;
+        }
+
+        try {
+
+            addNotification(
+                $recipientId,
+                "chat",
+                $title,
+                $notificationMessage
+            );
+
+        } catch (Throwable $e) {
+
+            error_log(
+                "Tasfina Chat Notification: " .
+                $e->getMessage()
+            );
+        }
+    }
+}
 
 function requireMember($pdo, $roomId, $userId)
 {
@@ -1624,9 +1873,45 @@ try {
             $roomId
         ]);
 
-        $pdo->commit();
+                $pdo->commit();
 
         $savedFilePath = null;
+
+
+        /* ========================================
+           チャット通知生成
+
+           メッセージ保存成功後に実行
+        ======================================== */
+
+        try {
+
+            sendChatNotifications(
+                $pdo,
+                $roomId,
+                $userId,
+                $currentUser["display_name"] ?? "",
+                $message,
+                $fileInfo
+            );
+
+        } catch (Throwable $notificationError) {
+
+            /*
+               通知生成に失敗しても
+               保存済みのメッセージは維持する
+            */
+
+            error_log(
+                "Tasfina Chat Notification: " .
+                $notificationError->getMessage()
+            );
+        }
+
+
+        /* ========================================
+           送信結果
+        ======================================== */
 
         response([
             "success" => true,

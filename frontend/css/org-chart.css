@@ -1963,3 +1963,186 @@
     .department-icon-preview { width: 70px; height: 70px; font-size: 35px; }
     .department-icon-modal-actions { width: 100%; justify-content: flex-end; }
 }
+/* ========================================
+   部門カード・説明欄の表示調整
+======================================== */
+
+
+/* 部門説明欄の余分な空白を除去 */
+
+.org-card-description,
+.org-department-description {
+
+    white-space: pre-line;
+    text-align: left;
+    text-indent: 0;
+    overflow-wrap: anywhere;
+
+}
+
+
+/* 部門カードの説明欄 */
+
+.org-card-description {
+
+    margin: 0;
+    padding: 0 14px 14px;
+    line-height: 1.8;
+
+}
+
+
+/* 右側の部門詳細説明欄 */
+
+.org-department-description {
+
+    margin: 0;
+    padding: 14px;
+    line-height: 1.8;
+
+}
+
+
+/* ========================================
+   部門カードのヘッダー
+======================================== */
+
+.org-department-card .org-card-header,
+.org-team-card .org-card-header,
+.org-child-card .org-card-header {
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+    padding: 16px 12px;
+
+    text-align: center;
+
+}
+
+
+/* 部門アイコンの中央配置 */
+
+.org-card-header .org-card-department-icon,
+.org-card-header .org-card-icon,
+.org-card-header .org-department-card-icon {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 60px;
+    height: 60px;
+
+    margin: 0;
+    padding: 0;
+
+    font-size: 30px;
+    line-height: 1;
+
+    flex-shrink: 0;
+    overflow: hidden;
+
+}
+
+
+/* アイコン内部のマークを中央に配置 */
+
+.org-card-department-icon i,
+.org-card-icon i,
+.org-department-card-icon i,
+.org-department-icon i,
+.department-icon-preview i {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+    padding: 0;
+
+    line-height: 1;
+
+}
+
+
+/* Bootstrap Iconsの位置調整 */
+
+.org-card-department-icon i::before,
+.org-card-icon i::before,
+.org-department-card-icon i::before,
+.org-department-icon i::before,
+.department-icon-preview i::before {
+
+    display: block;
+    vertical-align: 0;
+    line-height: 1;
+
+}
+
+
+/* アップロード画像の表示調整 */
+
+.org-card-department-icon img,
+.org-card-icon img,
+.org-department-card-icon img,
+.org-department-icon img,
+.department-icon-preview img {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    margin: 0;
+
+    object-fit: cover;
+    object-position: center;
+
+}
+
+
+/* 子部門のアイコンサイズ */
+
+.org-child-card .org-card-header .org-card-icon,
+.org-team-card .org-card-header .org-card-icon {
+
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+
+}
+
+
+/* ========================================
+   スマートフォン対応
+======================================== */
+
+@media (max-width: 600px) {
+
+    .org-card-header .org-card-department-icon,
+    .org-card-header .org-card-icon,
+    .org-card-header .org-department-card-icon {
+
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+
+    }
+
+    .org-department-card .org-card-header,
+    .org-team-card .org-card-header,
+    .org-child-card .org-card-header {
+
+        gap: 8px;
+        padding: 12px;
+
+    }
+
+}
