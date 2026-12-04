@@ -1817,3 +1817,149 @@
     }
 
 }
+
+/* ========================================
+   部門詳細・アイコン対応
+======================================== */
+.org-modal {
+    --org-primary: #0866d8;
+    --org-text: #17213a;
+    --org-muted: #64748b;
+    --org-border: #dce3ee;
+    color: var(--org-text);
+}
+.org-modal [hidden], .org-main [hidden] { display: none !important; }
+#orgSuccess { margin-bottom: 20px; overflow-wrap: anywhere; }
+/* 組織図の部門アイコン（JSで背景色を設定） */
+.org-card-department-icon, .org-card-icon, .org-department-card-icon,
+.org-department-icon, .department-icon-preview {
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden; border-radius: 12px;
+    background: #5085c5; color: #fff; width: 52px; height: 52px;
+    font-size: 26px;
+}
+.org-card-avatar { overflow: hidden; }
+.org-card-avatar img, .org-card-department-icon img, .org-card-icon img,
+.org-department-card-icon img, .org-department-icon img,
+.department-icon-preview img, .org-department-icon-image {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.org-child-card :is(.org-card-department-icon,.org-card-icon,.org-department-card-icon),
+.org-team-card :is(.org-card-department-icon,.org-card-icon,.org-department-card-icon) {
+    width: 42px; height: 42px; font-size: 22px;
+}
+.org-card-header .org-card-icon { display: inline-flex; vertical-align: middle; margin-right: 6px; }
+.org-department-profile { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.org-department-icon-wrapper { position: relative; flex-shrink: 0; }
+.org-department-icon { width: 76px; height: 76px; font-size: 38px; border-radius: 16px; }
+.org-department-icon-edit {
+    position: absolute; bottom: -5px; right: -5px; width: 30px; height: 30px;
+    display: grid; place-items: center; border: 2px solid white; border-radius: 50%;
+    background: #0866d8; color: white; cursor: pointer; font-size: 13px;
+}
+.org-department-icon-edit:hover { background: #0757b8; }
+.org-department-profile-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.org-department-profile-text h3 { font-size: 21px; font-weight: 700; margin: 0 0 5px; }
+.org-department-profile-text p { color: var(--org-muted); font-size: 12px; margin: 0 0 6px; }
+.org-department-member-count { font-size: 12px; color: var(--org-muted); }
+.org-readonly-notice { background: #f1f5f9; border: 1px solid #dce3ee; border-radius: 6px; padding: 10px; font-size: 12px; color: #52617d; margin-bottom: 14px; }
+.org-detail-section { border-top: 1px solid #e2e8f0; padding: 16px 0; }
+.org-detail-section:last-child { padding-bottom: 0; }
+.org-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.org-section-heading h3 { font-size: 15px; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+.org-section-heading h3 > i { color: #5085c5; margin-right: 4px; }
+.org-section-heading .btn { flex-shrink: 0; font-size: 12px; white-space: nowrap; }
+.org-section-count { font-size: 11px; font-weight: 400; color: var(--org-muted); }
+.org-department-info { margin: 0; }
+.org-department-info > div { display: grid; grid-template-columns: 95px minmax(0,1fr); gap: 8px; margin-bottom: 10px; font-size: 13px; }
+.org-department-info > div:last-child { margin-bottom: 0; }
+.org-department-info dt { color: #52617d; font-weight: 400; }
+.org-department-info dd { margin: 0; overflow-wrap: anywhere; }
+.org-department-description { padding: 12px; border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 6px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.org-department-manager, .org-detail-member-row, .org-detail-member-item, .org-remove-member-target {
+    display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8fafc; min-width: 0;
+}
+.org-department-manager { background: #eef5ff; border-color: #c5dcf8; }
+.org-detail-member-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #e2e8f0; color: #64748b; font-size: 21px; overflow: hidden; }
+.org-detail-member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.org-detail-member-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.org-detail-member-text strong { display: block; font-size: 13px; }
+.org-detail-member-text span, .org-detail-member-text small { display: block; color: #64748b; font-size: 11px; }
+.org-detail-member-row .btn, .org-detail-member-item .btn { flex-shrink: 0; }
+.org-detail-member-search, .org-modal-member-search { position: relative; margin-bottom: 10px; }
+.org-detail-member-search > i, .org-modal-member-search > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; }
+.org-detail-member-search input, .org-modal-member-search input { padding-left: 36px; font-size: 13px; }
+.org-detail-member-list, .org-detail-child-list { display: flex; flex-direction: column; gap: 7px; max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
+.org-detail-child-list button, .org-detail-child-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid #dce3ee; border-radius: 6px; background: white; color: #245781; text-align: left; font-size: 13px; overflow-wrap: anywhere; }
+.org-detail-child-list button:hover { background: #eef5ff; }
+.org-detail-list-empty { margin: 8px 0 0; color: #64748b; font-size: 12px; text-align: center; padding: 10px; }
+/* 編集モーダル：フォームを縦方向のflexにしてフッターを維持 */
+.org-modal .modal-content { border: 0; border-radius: 12px; overflow: hidden; }
+.org-modal .modal-content > form { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+.org-modal .modal-dialog-scrollable .modal-content > form { overflow: hidden; }
+.org-modal .modal-body { min-height: 0; overflow-y: auto; padding: 20px; }
+.org-modal .modal-header, .org-modal .modal-footer { flex-shrink: 0; padding: 15px 20px; }
+.org-modal .modal-title { font-weight: 700; }
+.org-modal .modal-title i { color: #5085c5; margin-right: 6px; }
+.org-modal .form-label { font-size: 14px; font-weight: 600; }
+.org-modal .form-control, .org-modal .form-select { border-color: #cbd5e1; font-size: 14px; }
+.org-modal .form-control:focus, .org-modal .form-select:focus { border-color: #5085c5; box-shadow: 0 0 0 3px #dbeafe; }
+.org-modal textarea { resize: vertical; }
+.org-character-count { text-align: right; font-size: 12px; color: #64748b; margin-top: 4px; }
+.org-current-manager { display: flex; flex-direction: column; gap: 4px; background: #f1f5f9; border-radius: 7px; padding: 12px; margin-bottom: 16px; }
+.org-current-manager span, .org-modal-help { font-size: 13px; color: #64748b; line-height: 1.7; }
+.org-modal-help p { margin: 0 0 6px; }
+.org-modal-member-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+.org-modal-member-list label, .org-modal-member-option { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #dce3ee; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.org-modal-member-list label:hover { background: #f1f7ff; }
+.org-modal-member-list input[type=checkbox] { flex-shrink: 0; width: 17px; height: 17px; accent-color: #0866d8; }
+.org-modal-loading { display: flex; gap: 8px; align-items: center; padding: 14px; color: #64748b; font-size: 13px; }
+.org-selected-member-count { margin-top: 12px; text-align: right; font-size: 13px; color: #52617d; }
+/* アイコン変更モーダル */
+.department-icon-preview-area { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 20px; margin-bottom: 22px; border: 1px solid #dce3ee; border-radius: 10px; background: #f8fafc; }
+.department-icon-preview { width: 88px; height: 88px; font-size: 44px; border-radius: 18px; }
+.department-icon-preview-text { min-width: 0; overflow-wrap: anywhere; }
+.department-icon-preview-text h3 { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+.department-icon-preview-text p { font-size: 12px; color: #64748b; margin: 0; }
+.department-icon-section-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; }
+.department-icon-mode-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-bottom: 18px; }
+.department-icon-mode-option { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px 8px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.department-icon-mode-option input { accent-color: #0866d8; }
+.department-icon-mode-option.is-selected, .department-icon-mode-option:has(input:checked) { background: #eef5ff; border-color: #0866d8; color: #0866d8; }
+.department-icon-panel { border: 1px solid #dce3ee; border-radius: 8px; padding: 16px; }
+.department-icon-default-info { display: flex; align-items: center; gap: 10px; color: #52617d; font-size: 13px; }
+.department-icon-default-info p { margin: 0; }
+.department-icon-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(44px,1fr)); gap: 8px; }
+.department-icon-grid button { display: grid; place-items: center; min-height: 44px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: white; color: #52617d; font-size: 22px; cursor: pointer; }
+.department-icon-grid button:hover, .department-icon-grid button.is-selected, .department-icon-grid button[aria-pressed=true] { background: #e8f2ff; border-color: #0866d8; color: #0866d8; }
+.department-icon-selected-name { margin: 10px 0 20px; font-size: 12px; color: #64748b; }
+.department-icon-color-list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.department-icon-color-list button { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; color: #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
+.department-icon-color-list button.is-selected, .department-icon-color-list button[aria-pressed=true] { box-shadow: 0 0 0 2px #0866d8; }
+.department-icon-custom-color { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+.department-icon-custom-color input { width: 44px; height: 34px; padding: 2px; border: 1px solid #cbd5e1; border-radius: 5px; background: white; cursor: pointer; }
+.department-icon-current-image-info { color: #198754; font-size: 13px; margin-bottom: 12px; }
+.department-icon-drop-area { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 160px; padding: 20px; border: 2px dashed #b7c4d8; border-radius: 9px; background: #f8fafc; cursor: pointer; text-align: center; color: #52617d; font-size: 13px; }
+.department-icon-drop-area > i { font-size: 36px; color: #5085c5; }
+.department-icon-drop-area small { font-size: 11px; color: #64748b; }
+.department-icon-drop-area:hover, .department-icon-drop-area.is-dragover, .department-icon-drop-area.drag-over, .department-icon-drop-area:focus-within { background: #eef5ff; border-color: #0866d8; }
+.department-icon-file-info { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px; border: 1px solid #dce3ee; border-radius: 7px; }
+.department-icon-file-symbol { color: #5085c5; font-size: 24px; }
+.department-icon-file-text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.department-icon-file-text span { display: block; font-size: 11px; color: #64748b; }
+.department-icon-help { margin: 12px 0 0; font-size: 12px; color: #64748b; }
+.department-icon-modal-footer { justify-content: space-between; gap: 8px; }
+.department-icon-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.org-modal button:focus-visible, .org-department-icon-edit:focus-visible { outline: 3px solid #9bc7ff; outline-offset: 2px; }
+.org-modal button:disabled, .org-department-icon-edit:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 600px) {
+    .org-department-icon { width: 64px; height: 64px; font-size: 32px; }
+    .org-department-profile-text h3 { font-size: 18px; }
+    .org-modal .modal-body { padding: 14px; }
+    .org-modal .modal-header, .org-modal .modal-footer { padding: 12px 14px; }
+    .department-icon-mode-list { gap: 5px; }
+    .department-icon-mode-option { font-size: 12px; padding: 9px 4px; }
+    .department-icon-panel { padding: 12px; }
+    .department-icon-preview { width: 70px; height: 70px; font-size: 35px; }
+    .department-icon-modal-actions { width: 100%; justify-content: flex-end; }
+}

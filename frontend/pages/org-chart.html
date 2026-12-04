@@ -29,9 +29,6 @@
     <!-- 組織図専用CSS -->
     <link rel="stylesheet" href="../css/org-chart.css">
 
-    <!-- 部門詳細モーダル専用CSS -->
-    <link rel="stylesheet" href="../css/department-detail.css">
-
     <!-- 共通JavaScript -->
     <script src="../js/common.js" defer></script>
 
@@ -41,11 +38,9 @@
         defer
     ></script>
 
-    <!-- 部門詳細モーダル専用JavaScript -->
-    <script src="../js/department-detail.js" defer></script>
-
     <!-- 組織図専用JavaScript -->
     <script src="../js/org-chart.js" defer></script>
+
 </head>
 
 <body>
@@ -61,7 +56,10 @@
         <!-- メインコンテンツ -->
         <main class="main-content org-main">
 
-            <!-- ページ上部 -->
+            <!-- =========================
+                 ページ上部
+            ========================== -->
+
             <div class="org-page-header">
 
                 <h1>組織図</h1>
@@ -70,6 +68,7 @@
 
                     <!-- 検索 -->
                     <div class="org-search">
+
                         <i class="bi bi-search"></i>
 
                         <input
@@ -79,6 +78,7 @@
                             placeholder="メンバー名・部門名で検索"
                             aria-label="組織図を検索"
                         >
+
                     </div>
 
                     <!-- 表示階層 -->
@@ -92,6 +92,7 @@
                             id="orgLevel"
                             class="form-select"
                         >
+
                             <option value="all">
                                 すべて表示
                             </option>
@@ -99,6 +100,7 @@
                             <option value="department">
                                 部門まで表示
                             </option>
+
                         </select>
 
                     </div>
@@ -108,40 +110,68 @@
                         href="groups-new.html"
                         id="orgAddButton"
                         class="btn btn-primary org-add-button"
+                        hidden
                     >
+
                         <i class="bi bi-plus-lg"></i>
+
                         部門を追加
+
                     </a>
 
                 </div>
 
             </div>
 
-            <!-- グループ情報 -->
+
+            <!-- =========================
+                 グループ情報
+            ========================== -->
+
             <div
                 id="orgGroupInfo"
                 class="org-group-info"
                 hidden
             >
+
                 <div class="org-group-name">
+
                     <i class="bi bi-building"></i>
+
                     <span id="orgGroupName">－</span>
+
                 </div>
 
                 <div class="org-group-summary">
+
                     <span>
+
                         <i class="bi bi-diagram-3"></i>
+
                         部門数：
-                        <strong id="orgDepartmentCount">－</strong>
+
+                        <strong id="orgDepartmentCount">
+                            －
+                        </strong>
+
                     </span>
 
                     <span>
+
                         <i class="bi bi-people-fill"></i>
+
                         メンバー数：
-                        <strong id="orgMemberCount">－</strong>
+
+                        <strong id="orgMemberCount">
+                            －
+                        </strong>
+
                     </span>
+
                 </div>
+
             </div>
+
 
             <!-- エラー表示 -->
             <div
@@ -151,10 +181,26 @@
                 hidden
             ></div>
 
-            <!-- 組織図と詳細情報 -->
+
+            <!-- 成功メッセージ -->
+            <div
+                id="orgSuccess"
+                class="alert alert-success"
+                role="status"
+                hidden
+            ></div>
+
+
+            <!-- =========================
+                 組織図と部門詳細
+            ========================== -->
+
             <div class="org-content-layout">
 
-                <!-- 左側：組織図 -->
+                <!-- =====================
+                     左側：組織図
+                ====================== -->
+
                 <section class="org-chart-area">
 
                     <!-- 読み込み中 -->
@@ -164,13 +210,18 @@
                         role="status"
                         hidden
                     >
+
                         <div
                             class="spinner-border text-primary"
                             aria-hidden="true"
                         ></div>
 
-                        <p>組織図を読み込んでいます...</p>
+                        <p>
+                            組織図を読み込んでいます...
+                        </p>
+
                     </div>
+
 
                     <!-- 組織図本体 -->
                     <div
@@ -179,29 +230,40 @@
                         aria-label="組織図"
                     ></div>
 
+
                     <!-- 部門未登録 -->
                     <div
                         id="orgEmpty"
                         class="org-empty"
                         hidden
                     >
+
                         <i class="bi bi-diagram-3"></i>
 
-                        <h3>部門が登録されていません</h3>
+                        <h3>
+                            表示できる部門がありません
+                        </h3>
 
                         <p>
-                            部門を追加すると、
-                            ここに組織図が表示されます。
+                            所属している部門や閲覧可能な部門が
+                            ここに表示されます。
                         </p>
 
                         <a
                             href="groups-new.html"
+                            id="orgEmptyAddButton"
                             class="btn btn-primary"
+                            hidden
                         >
+
                             <i class="bi bi-plus-lg"></i>
+
                             部門を追加
+
                         </a>
+
                     </div>
+
 
                     <!-- 検索結果なし -->
                     <p
@@ -209,142 +271,441 @@
                         class="org-no-results"
                         hidden
                     >
+
                         該当するメンバー・部門がありません。
+
                     </p>
 
                 </section>
 
-                <!-- 右側：メンバー詳細 -->
+
+                <!-- =====================
+                     右側：部門詳細
+                ====================== -->
+
                 <aside class="org-detail-panel">
 
+                    <!-- 詳細ヘッダー -->
                     <div class="org-detail-header">
 
-                        <h2>メンバー詳細</h2>
+                        <h2>部門詳細</h2>
 
                         <button
                             type="button"
-                            id="editMemberButton"
+                            id="editDepartmentButton"
                             class="btn btn-outline-primary"
+                            hidden
                             disabled
                         >
+
                             <i class="bi bi-pencil-fill"></i>
+
                             編集
+
                         </button>
 
                     </div>
 
-                    <!-- メンバー未選択 -->
+
+                    <!-- 部門未選択 -->
                     <div
                         id="orgDetailEmpty"
                         class="org-detail-empty"
                     >
-                        <i class="bi bi-person-circle"></i>
+
+                        <i class="bi bi-diagram-3"></i>
 
                         <p>
-                            組織図からメンバーを選択してください。
+                            組織図から部門を選択してください。
                         </p>
+
                     </div>
 
-                    <!-- メンバー詳細本体 -->
+
+                    <!-- 部門詳細本体 -->
                     <div id="orgDetailContent" hidden>
 
-                        <!-- プロフィール -->
-                        <div class="org-profile">
+                        <!-- 部門プロフィール -->
+                        <div class="org-department-profile">
 
-                            <div class="org-profile-avatar">
-                                <i class="bi bi-person-fill"></i>
+                            <div class="org-department-icon-wrapper">
+
+                                <!-- 部門アイコン -->
+                                <div
+                                    id="detailDepartmentIcon"
+                                    class="org-department-icon"
+                                >
+
+                                    <i
+                                        id="detailDepartmentIconSymbol"
+                                        class="bi bi-diagram-3-fill"
+                                        aria-hidden="true"
+                                    ></i>
+
+                                    <img
+                                        id="detailDepartmentIconImage"
+                                        class="org-department-icon-image"
+                                        alt="部門アイコン"
+                                        hidden
+                                    >
+
+                                </div>
+
+                                <!-- アイコン変更ボタン -->
+                                <button
+                                    type="button"
+                                    id="editDepartmentIconButton"
+                                    class="org-department-icon-edit"
+                                    title="部門アイコンを変更"
+                                    aria-label="部門アイコンを変更"
+                                    hidden
+                                    disabled
+                                >
+
+                                    <i class="bi bi-camera-fill"></i>
+
+                                </button>
+
                             </div>
 
-                            <div>
-                                <h3 id="detailName">－</h3>
 
-                                <p id="detailReading">－</p>
+                            <!-- 部門名 -->
+                            <div class="org-department-profile-text">
+
+                                <h3 id="detailDepartmentName">
+                                    －
+                                </h3>
+
+                                <p id="detailDepartmentGroup">
+                                    －
+                                </p>
+
+                                <span class="org-department-member-count">
+
+                                    <i class="bi bi-people-fill"></i>
+
+                                    <span id="detailDepartmentMemberCount">
+                                        0
+                                    </span>名
+
+                                </span>
+
                             </div>
 
                         </div>
 
-                        <!-- 基本情報 -->
-                        <dl class="org-member-info">
 
-                            <div>
-                                <dt>所属</dt>
-                                <dd id="detailDepartment">－</dd>
+                        <!-- 閲覧専用表示 -->
+                        <div
+                            id="departmentReadOnlyNotice"
+                            class="org-readonly-notice"
+                            hidden
+                        >
+
+                            <i class="bi bi-eye-fill"></i>
+
+                            この部門は閲覧のみ可能です。
+
+                        </div>
+
+
+                        <!-- =================
+                             部門基本情報
+                        ================== -->
+
+                        <section class="org-detail-section">
+
+                            <div class="org-section-heading">
+
+                                <h3>
+
+                                    <i class="bi bi-info-circle"></i>
+
+                                    基本情報
+
+                                </h3>
+
                             </div>
 
-                            <div>
-                                <dt>部門内の役割</dt>
-                                <dd id="detailRole">－</dd>
+                            <dl class="org-department-info">
+
+                                <div>
+
+                                    <dt>部門ID</dt>
+
+                                    <dd id="detailDepartmentId">
+                                        －
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>所属グループ</dt>
+
+                                    <dd id="detailDepartmentGroupName">
+                                        －
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>上位部門</dt>
+
+                                    <dd id="detailParentDepartment">
+                                        －
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>作成日</dt>
+
+                                    <dd id="detailDepartmentCreatedAt">
+                                        －
+                                    </dd>
+
+                                </div>
+
+                            </dl>
+
+                        </section>
+
+
+                        <!-- =================
+                             部門の説明
+                        ================== -->
+
+                        <section class="org-detail-section">
+
+                            <div class="org-section-heading">
+
+                                <h3>
+
+                                    <i class="bi bi-card-text"></i>
+
+                                    部門の説明
+
+                                </h3>
+
+                                <button
+                                    type="button"
+                                    id="editDepartmentDescriptionButton"
+                                    class="btn btn-sm btn-outline-primary"
+                                    hidden
+                                    disabled
+                                >
+
+                                    <i class="bi bi-pencil"></i>
+
+                                    編集
+
+                                </button>
+
                             </div>
-
-                            <div>
-                                <dt>役職</dt>
-                                <dd id="detailJobTitle">－</dd>
-                            </div>
-
-                            <div>
-                                <dt>ユーザーID</dt>
-                                <dd id="detailEmployeeId">－</dd>
-                            </div>
-
-                            <div>
-                                <dt>メールアドレス</dt>
-                                <dd id="detailEmail">未取得</dd>
-                            </div>
-
-                        </dl>
-
-                        <!-- シフト状況 -->
-                        <section class="org-shift-section">
-
-                            <h3>シフト状況（今月）</h3>
 
                             <div
-                                id="detailShiftList"
-                                class="org-shift-list"
+                                id="detailDepartmentDescription"
+                                class="org-department-description"
                             >
-                                <p class="org-unavailable">
-                                    シフト情報は未取得です。
-                                </p>
+
+                                説明は設定されていません。
+
                             </div>
 
                         </section>
 
-                        <!-- 負担スコア -->
-                        <section class="org-score-section">
 
-                            <h3>負担スコア</h3>
+                        <!-- =================
+                             部門管理者
+                        ================== -->
 
-                            <div class="org-score-content">
+                        <section class="org-detail-section">
 
-                                <div class="org-score-value">
-                                    <strong id="detailScore">
-                                        －
-                                    </strong>
-                                    <span>pt</span>
-                                </div>
+                            <div class="org-section-heading">
 
-                                <div
-                                    id="detailScoreChange"
-                                    class="org-score-change"
+                                <h3>
+
+                                    <i class="bi bi-person-badge"></i>
+
+                                    部門管理者
+
+                                </h3>
+
+                                <button
+                                    type="button"
+                                    id="changeDepartmentManagerButton"
+                                    class="btn btn-sm btn-outline-primary"
+                                    hidden
+                                    disabled
                                 >
-                                    <span>－</span>
-                                    <small>（前月比）</small>
+
+                                    <i class="bi bi-arrow-repeat"></i>
+
+                                    変更
+
+                                </button>
+
+                            </div>
+
+                            <div
+                                id="detailDepartmentManager"
+                                class="org-department-manager"
+                            >
+
+                                <div class="org-detail-member-avatar">
+
+                                    <i class="bi bi-person-fill"></i>
+
+                                </div>
+
+                                <div class="org-detail-member-text">
+
+                                    <strong id="detailDepartmentManagerName">
+                                        未設定
+                                    </strong>
+
+                                    <span id="detailDepartmentManagerRole">
+                                        部門管理者
+                                    </span>
+
                                 </div>
 
                             </div>
 
                         </section>
 
-                        <!-- シフト詳細 -->
-                        <a
-                            id="memberShiftLink"
-                            class="btn btn-outline-primary org-shift-button disabled"
-                            aria-disabled="true"
-                            tabindex="-1"
-                        >
-                            <i class="bi bi-calendar-week"></i>
-                            メンバーのシフト詳細を見る
-                        </a>
+
+                        <!-- =================
+                             所属メンバー
+                        ================== -->
+
+                        <section class="org-detail-section">
+
+                            <div class="org-section-heading">
+
+                                <h3>
+
+                                    <i class="bi bi-people-fill"></i>
+
+                                    所属メンバー
+
+                                    <span class="org-section-count">
+
+                                        （<span id="detailMemberListCount">0</span>名）
+
+                                    </span>
+
+                                </h3>
+
+                                <button
+                                    type="button"
+                                    id="addDepartmentMembersButton"
+                                    class="btn btn-sm btn-outline-primary"
+                                    hidden
+                                    disabled
+                                >
+
+                                    <i class="bi bi-person-plus-fill"></i>
+
+                                    追加
+
+                                </button>
+
+                            </div>
+
+
+                            <!-- 所属メンバー検索 -->
+                            <div class="org-detail-member-search">
+
+                                <i class="bi bi-search"></i>
+
+                                <input
+                                    type="search"
+                                    id="detailMemberSearch"
+                                    class="form-control"
+                                    placeholder="所属メンバーを検索"
+                                    aria-label="所属メンバーを検索"
+                                >
+
+                            </div>
+
+
+                            <!-- 所属メンバー一覧 -->
+                            <div
+                                id="detailDepartmentMembers"
+                                class="org-detail-member-list"
+                            ></div>
+
+
+                            <!-- メンバーなし -->
+                            <p
+                                id="detailMembersEmpty"
+                                class="org-detail-list-empty"
+                                hidden
+                            >
+
+                                所属メンバーがいません。
+
+                            </p>
+
+
+                            <!-- 検索結果なし -->
+                            <p
+                                id="detailMembersNoResults"
+                                class="org-detail-list-empty"
+                                hidden
+                            >
+
+                                該当するメンバーがいません。
+
+                            </p>
+
+                        </section>
+
+
+                        <!-- =================
+                             下位部門
+                        ================== -->
+
+                        <section class="org-detail-section">
+
+                            <div class="org-section-heading">
+
+                                <h3>
+
+                                    <i class="bi bi-diagram-3"></i>
+
+                                    下位部門
+
+                                    <span class="org-section-count">
+
+                                        （<span id="detailChildDepartmentCount">0</span>件）
+
+                                    </span>
+
+                                </h3>
+
+                            </div>
+
+                            <div
+                                id="detailChildDepartments"
+                                class="org-detail-child-list"
+                            ></div>
+
+                            <p
+                                id="detailChildDepartmentsEmpty"
+                                class="org-detail-list-empty"
+                                hidden
+                            >
+
+                                下位部門はありません。
+
+                            </p>
+
+                        </section>
 
                     </div>
 
@@ -356,5 +717,1125 @@
 
     </div>
 
+
+    <!-- =====================================
+         部門基本情報編集モーダル
+    ====================================== -->
+
+    <div
+        class="modal fade org-modal"
+        id="departmentEditModal"
+        tabindex="-1"
+        aria-labelledby="departmentEditModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form id="departmentEditForm">
+
+                    <div class="modal-header">
+
+                        <h2
+                            class="modal-title fs-5"
+                            id="departmentEditModalTitle"
+                        >
+
+                            <i class="bi bi-pencil-square"></i>
+
+                            部門情報の編集
+
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="閉じる"
+                        ></button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div
+                            id="departmentEditError"
+                            class="alert alert-danger"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                        <input
+                            type="hidden"
+                            id="editDepartmentId"
+                        >
+
+
+                        <!-- 部門名 -->
+                        <div class="mb-3">
+
+                            <label
+                                for="editDepartmentName"
+                                class="form-label"
+                            >
+
+                                部門名
+
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <input
+                                type="text"
+                                id="editDepartmentName"
+                                class="form-control"
+                                maxlength="50"
+                                required
+                            >
+
+                            <div class="org-character-count">
+
+                                <span id="editDepartmentNameCount">0</span>
+                                / 50
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- 部門の説明 -->
+                        <div class="mb-3">
+
+                            <label
+                                for="editDepartmentDescription"
+                                class="form-label"
+                            >
+
+                                部門の説明
+
+                            </label>
+
+                            <textarea
+                                id="editDepartmentDescription"
+                                class="form-control"
+                                maxlength="300"
+                                rows="5"
+                                placeholder="部門の説明を入力してください"
+                            ></textarea>
+
+                            <div class="org-character-count">
+
+                                <span id="editDepartmentDescriptionCount">
+                                    0
+                                </span>
+                                / 300
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+
+                            キャンセル
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="saveDepartmentEditButton"
+                            class="btn btn-primary"
+                        >
+
+                            <span
+                                id="departmentEditSpinner"
+                                class="spinner-border spinner-border-sm"
+                                aria-hidden="true"
+                                hidden
+                            ></span>
+
+                            <i class="bi bi-check-lg"></i>
+
+                            保存する
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         部門管理者変更モーダル
+    ====================================== -->
+
+    <div
+        class="modal fade org-modal"
+        id="departmentManagerModal"
+        tabindex="-1"
+        aria-labelledby="departmentManagerModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form id="departmentManagerForm">
+
+                    <div class="modal-header">
+
+                        <h2
+                            class="modal-title fs-5"
+                            id="departmentManagerModalTitle"
+                        >
+
+                            <i class="bi bi-person-badge"></i>
+
+                            部門管理者の変更
+
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="閉じる"
+                        ></button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div
+                            id="departmentManagerError"
+                            class="alert alert-danger"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                        <input
+                            type="hidden"
+                            id="managerDepartmentId"
+                        >
+
+                        <div class="org-current-manager">
+
+                            <span>現在の管理者</span>
+
+                            <strong id="currentDepartmentManager">
+                                －
+                            </strong>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label
+                                for="newDepartmentManager"
+                                class="form-label"
+                            >
+
+                                新しい管理者
+
+                                <span class="text-danger">*</span>
+
+                            </label>
+
+                            <select
+                                id="newDepartmentManager"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    選択してください
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="org-modal-help">
+
+                            <p>
+
+                                <i class="bi bi-info-circle"></i>
+
+                                新しい管理者が部門に所属していない場合は、
+                                部門メンバーにも自動追加されます。
+
+                            </p>
+
+                            <p>
+
+                                現在の管理者は変更後も
+                                所属メンバーとして残ります。
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+
+                            キャンセル
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="saveDepartmentManagerButton"
+                            class="btn btn-primary"
+                        >
+
+                            <span
+                                id="departmentManagerSpinner"
+                                class="spinner-border spinner-border-sm"
+                                aria-hidden="true"
+                                hidden
+                            ></span>
+
+                            管理者を変更
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         部門メンバー追加モーダル
+    ====================================== -->
+
+    <div
+        class="modal fade org-modal"
+        id="departmentMembersModal"
+        tabindex="-1"
+        aria-labelledby="departmentMembersModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <form id="departmentMembersForm">
+
+                    <div class="modal-header">
+
+                        <h2
+                            class="modal-title fs-5"
+                            id="departmentMembersModalTitle"
+                        >
+
+                            <i class="bi bi-person-plus-fill"></i>
+
+                            メンバーを追加
+
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="閉じる"
+                        ></button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div
+                            id="departmentMembersError"
+                            class="alert alert-danger"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                        <input
+                            type="hidden"
+                            id="membersDepartmentId"
+                        >
+
+                        <p class="org-modal-help">
+
+                            部門に追加するメンバーを選択してください。
+
+                        </p>
+
+
+                        <!-- メンバー検索 -->
+                        <div class="org-modal-member-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input
+                                type="search"
+                                id="addDepartmentMemberSearch"
+                                class="form-control"
+                                placeholder="ユーザー名で検索"
+                                aria-label="追加するメンバーを検索"
+                            >
+
+                        </div>
+
+
+                        <!-- 読み込み -->
+                        <div
+                            id="addDepartmentMembersLoading"
+                            class="org-modal-loading"
+                            role="status"
+                            hidden
+                        >
+
+                            <span
+                                class="spinner-border spinner-border-sm"
+                                aria-hidden="true"
+                            ></span>
+
+                            ユーザー情報を取得しています。
+
+                        </div>
+
+
+                        <!-- メンバー一覧 -->
+                        <div
+                            id="addDepartmentMemberList"
+                            class="org-modal-member-list"
+                        ></div>
+
+
+                        <!-- メンバーなし -->
+                        <p
+                            id="addDepartmentMembersEmpty"
+                            class="org-detail-list-empty"
+                            hidden
+                        >
+
+                            追加できるメンバーがいません。
+
+                        </p>
+
+
+                        <!-- 検索結果なし -->
+                        <p
+                            id="addDepartmentMembersNoResults"
+                            class="org-detail-list-empty"
+                            hidden
+                        >
+
+                            該当するユーザーがいません。
+
+                        </p>
+
+
+                        <!-- 選択人数 -->
+                        <div class="org-selected-member-count">
+
+                            選択中：
+
+                            <strong id="addDepartmentSelectedCount">
+                                0
+                            </strong>名
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+
+                            キャンセル
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="saveDepartmentMembersButton"
+                            class="btn btn-primary"
+                            disabled
+                        >
+
+                            <span
+                                id="departmentMembersSpinner"
+                                class="spinner-border spinner-border-sm"
+                                aria-hidden="true"
+                                hidden
+                            ></span>
+
+                            <i class="bi bi-person-plus-fill"></i>
+
+                            メンバーを追加
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         部門メンバー削除確認モーダル
+    ====================================== -->
+
+    <div
+        class="modal fade org-modal"
+        id="departmentRemoveMemberModal"
+        tabindex="-1"
+        aria-labelledby="departmentRemoveMemberModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form id="departmentRemoveMemberForm">
+
+                    <div class="modal-header">
+
+                        <h2
+                            class="modal-title fs-5"
+                            id="departmentRemoveMemberModalTitle"
+                        >
+
+                            <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+
+                            メンバーの削除
+
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="閉じる"
+                        ></button>
+
+                    </div>
+
+
+                    <div class="modal-body">
+
+                        <div
+                            id="departmentRemoveMemberError"
+                            class="alert alert-danger"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                        <input
+                            type="hidden"
+                            id="removeMemberDepartmentId"
+                        >
+
+                        <input
+                            type="hidden"
+                            id="removeDepartmentMemberId"
+                        >
+
+                        <p>
+
+                            以下のメンバーを部門から削除しますか？
+
+                        </p>
+
+                        <div class="org-remove-member-target">
+
+                            <div class="org-detail-member-avatar">
+
+                                <i class="bi bi-person-fill"></i>
+
+                            </div>
+
+                            <strong id="removeDepartmentMemberName">
+                                －
+                            </strong>
+
+                        </div>
+
+                        <div class="alert alert-warning mb-0 mt-3">
+
+                            部門への所属のみが解除されます。
+                            ユーザーアカウント自体は削除されません。
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal"
+                        >
+
+                            キャンセル
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            id="confirmRemoveDepartmentMemberButton"
+                            class="btn btn-danger"
+                        >
+
+                            <span
+                                id="departmentRemoveMemberSpinner"
+                                class="spinner-border spinner-border-sm"
+                                aria-hidden="true"
+                                hidden
+                            ></span>
+
+                            <i class="bi bi-trash"></i>
+
+                            削除する
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         部門アイコン変更モーダル
+    ====================================== -->
+
+    <div
+        class="modal fade org-modal"
+        id="departmentIconModal"
+        tabindex="-1"
+        aria-labelledby="departmentIconModalTitle"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <form id="departmentIconForm">
+
+                    <!-- モーダルヘッダー -->
+                    <div class="modal-header">
+
+                        <h2
+                            class="modal-title fs-5"
+                            id="departmentIconModalTitle"
+                        >
+
+                            <i class="bi bi-palette-fill"></i>
+
+                            部門アイコンの変更
+
+                        </h2>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="閉じる"
+                        ></button>
+
+                    </div>
+
+
+                    <!-- モーダル本体 -->
+                    <div class="modal-body">
+
+                        <div
+                            id="departmentIconError"
+                            class="alert alert-danger"
+                            role="alert"
+                            hidden
+                        ></div>
+
+                        <input
+                            type="hidden"
+                            id="iconDepartmentId"
+                        >
+
+                        <input
+                            type="hidden"
+                            id="departmentIconType"
+                            value="default"
+                        >
+
+                        <input
+                            type="hidden"
+                            id="departmentIconName"
+                            value="diagram-3-fill"
+                        >
+
+                        <input
+                            type="hidden"
+                            id="departmentIconColor"
+                            value="#5085c5"
+                        >
+
+
+                        <!-- =================
+                             プレビュー
+                        ================== -->
+
+                        <div class="department-icon-preview-area">
+
+                            <div
+                                id="departmentIconPreview"
+                                class="department-icon-preview"
+                            >
+
+                                <i
+                                    id="departmentIconPreviewSymbol"
+                                    class="bi bi-diagram-3-fill"
+                                    aria-hidden="true"
+                                ></i>
+
+                                <img
+                                    id="departmentIconPreviewImage"
+                                    alt="アイコンプレビュー"
+                                    hidden
+                                >
+
+                            </div>
+
+                            <div class="department-icon-preview-text">
+
+                                <h3 id="departmentIconPreviewName">
+                                    部門名
+                                </h3>
+
+                                <p>
+                                    アイコンプレビュー
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================
+                             アイコン設定
+                        ================== -->
+
+                        <fieldset id="departmentIconSettings">
+
+                            <legend class="department-icon-section-title">
+
+                                アイコンの種類
+
+                            </legend>
+
+
+                            <!-- 種類選択 -->
+                            <div class="department-icon-mode-list">
+
+                                <!-- デフォルト -->
+                                <label class="department-icon-mode-option is-selected">
+
+                                    <input
+                                        type="radio"
+                                        name="departmentIconMode"
+                                        id="departmentIconModeDefault"
+                                        value="default"
+                                        checked
+                                    >
+
+                                    <i class="bi bi-diagram-3-fill"></i>
+
+                                    <span>デフォルト</span>
+
+                                </label>
+
+
+                                <!-- プリセット -->
+                                <label class="department-icon-mode-option">
+
+                                    <input
+                                        type="radio"
+                                        name="departmentIconMode"
+                                        id="departmentIconModePreset"
+                                        value="preset"
+                                    >
+
+                                    <i class="bi bi-emoji-smile"></i>
+
+                                    <span>アイコン</span>
+
+                                </label>
+
+
+                                <!-- アップロード画像 -->
+                                <label class="department-icon-mode-option">
+
+                                    <input
+                                        type="radio"
+                                        name="departmentIconMode"
+                                        id="departmentIconModeImage"
+                                        value="image"
+                                    >
+
+                                    <i class="bi bi-image"></i>
+
+                                    <span>画像</span>
+
+                                </label>
+
+                            </div>
+
+
+                            <!-- =============
+                                 デフォルト
+                            ============== -->
+
+                            <div
+                                id="departmentIconDefaultPanel"
+                                class="department-icon-panel"
+                            >
+
+                                <div class="department-icon-default-info">
+
+                                    <i class="bi bi-info-circle"></i>
+
+                                    <p>
+
+                                        Tasfina標準の部門アイコンを使用します。
+
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- =============
+                                 プリセット
+                            ============== -->
+
+                            <div
+                                id="departmentIconPresetPanel"
+                                class="department-icon-panel"
+                                hidden
+                            >
+
+                                <h3 class="department-icon-section-title">
+
+                                    アイコンを選択
+
+                                </h3>
+
+                                <!-- JSで40種類のアイコンを生成 -->
+                                <div
+                                    id="departmentIconGrid"
+                                    class="department-icon-grid"
+                                ></div>
+
+                                <p
+                                    id="departmentIconSelectedName"
+                                    class="department-icon-selected-name"
+                                >
+
+                                    選択中：組織図
+
+                                </p>
+
+
+                                <!-- 背景色 -->
+                                <h3 class="department-icon-section-title">
+
+                                    背景色
+
+                                </h3>
+
+                                <!-- JSでカラーボタンを生成 -->
+                                <div
+                                    id="departmentIconColorList"
+                                    class="department-icon-color-list"
+                                ></div>
+
+
+                                <!-- カスタムカラー -->
+                                <div class="department-icon-custom-color">
+
+                                    <label for="departmentIconCustomColor">
+
+                                        カスタムカラー
+
+                                    </label>
+
+                                    <input
+                                        type="color"
+                                        id="departmentIconCustomColor"
+                                        value="#5085c5"
+                                        aria-label="アイコンの背景色"
+                                    >
+
+                                    <span id="departmentIconColorValue">
+
+                                        #5085C5
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- =============
+                                 画像
+                            ============== -->
+
+                            <div
+                                id="departmentIconImagePanel"
+                                class="department-icon-panel"
+                                hidden
+                            >
+
+                                <h3 class="department-icon-section-title">
+
+                                    アイコン画像
+
+                                </h3>
+
+
+                                <!-- 現在の画像 -->
+                                <div
+                                    id="departmentIconCurrentImageInfo"
+                                    class="department-icon-current-image-info"
+                                    hidden
+                                >
+
+                                    <i class="bi bi-check-circle-fill"></i>
+
+                                    現在の画像を使用しています。
+
+                                </div>
+
+
+                                <!-- ドラッグ＆ドロップ -->
+                                <label
+                                    for="departmentIconFile"
+                                    id="departmentIconDropArea"
+                                    class="department-icon-drop-area"
+                                >
+
+                                    <i class="bi bi-cloud-arrow-up"></i>
+
+                                    <strong>
+
+                                        クリックして画像を選択
+
+                                    </strong>
+
+                                    <span>
+
+                                        または、ここにドラッグ＆ドロップ
+
+                                    </span>
+
+                                    <small>
+
+                                        JPG・PNG・WebP
+
+                                    </small>
+
+                                    <small>
+
+                                        最大5MB / 縦横4096px以内
+
+                                    </small>
+
+                                    <input
+                                        type="file"
+                                        id="departmentIconFile"
+                                        class="visually-hidden"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        disabled
+                                    >
+
+                                </label>
+
+
+                                <!-- 選択ファイル情報 -->
+                                <div
+                                    id="departmentIconFileInfo"
+                                    class="department-icon-file-info"
+                                    hidden
+                                >
+
+                                    <div class="department-icon-file-symbol">
+
+                                        <i class="bi bi-file-earmark-image"></i>
+
+                                    </div>
+
+                                    <div class="department-icon-file-text">
+
+                                        <strong id="departmentIconFileName">
+
+                                            －
+
+                                        </strong>
+
+                                        <span id="departmentIconFileSize">
+
+                                            －
+
+                                        </span>
+
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        id="departmentIconRemoveImageButton"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="選択した画像を解除"
+                                        aria-label="選択した画像を解除"
+                                    >
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </div>
+
+                                <p class="department-icon-help">
+
+                                    画像はアイコンの表示領域に合わせて
+                                    トリミングされます。
+
+                                </p>
+
+                            </div>
+
+                        </fieldset>
+
+                    </div>
+
+
+                    <!-- モーダル下部 -->
+                    <div class="modal-footer department-icon-modal-footer">
+
+                        <!-- デフォルトに戻す -->
+                        <button
+                            type="button"
+                            id="resetDepartmentIconButton"
+                            class="btn btn-outline-secondary department-icon-reset-button"
+                        >
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+
+                            デフォルトに戻す
+
+                        </button>
+
+                        <div class="department-icon-modal-actions">
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal"
+                            >
+
+                                キャンセル
+
+                            </button>
+
+                            <button
+                                type="submit"
+                                id="saveDepartmentIconButton"
+                                class="btn btn-primary"
+                            >
+
+                                <span
+                                    id="departmentIconSaveSpinner"
+                                    class="spinner-border spinner-border-sm"
+                                    aria-hidden="true"
+                                    hidden
+                                ></span>
+
+                                <i
+                                    id="departmentIconSaveSymbol"
+                                    class="bi bi-check-lg"
+                                ></i>
+
+                                <span id="departmentIconSaveText">
+
+                                    保存する
+
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </body>
+
 </html>
