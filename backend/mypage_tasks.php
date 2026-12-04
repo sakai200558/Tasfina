@@ -63,37 +63,63 @@ try {
     ]);
 
     $tasks = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
     /* =====================================
        件数の集計
     ===================================== */
 
+    $pendingStatuses = [
+        "pending",
+        "hours_pending",
+        "hours_change_pending",
+        "decline_pending",
+        "delete_pending",
+        "承認待ち",
+        "工数変更承認待ち",
+        "辞退申請中",
+        "削除申請中"
+    ];
+
     $assignedCount = 0;
-    $pendingCount = 0;
 
     foreach ($tasks as $task) {
 
         $status = $task["status"] ?? "";
 
-        // 完了していない担当タスク
-        if (!in_array(
-            $status,
-            ["completed", "done", "closed", "完了"],
-            true
-        )) {
+        // 承認待ち・申請中
+        $isPending = in_array($status, $pendingStatuses, true);
+
+        // 完了・辞退・承認待ちを除いた「進行中」の担当タスク
+        if (
+            !$isPending &&
+            !in_array(
+                $status,
+                ["completed", "done", "closed", "完了", "declined", "辞退済み"],
+                true
+            )
+        ) {
             $assignedCount++;
         }
+    }
 
-        // 承認待ち
-        if (
-            $status === "pending" ||
-            $status === "hours_pending" ||
-            $status === "承認待ち" ||
-            $status === "工数変更承認待ち"
-        ) {
+    // 承認待ち（自分が担当者、または依頼者・承認者のタスクすべてをカウント）
+    $pendingStmt = $pdo->prepare("
+        SELECT status
+        FROM tasks
+        WHERE assigned_user_id = :user_id1
+           OR created_by = :user_id2
+    ");
+    $pendingStmt->execute([
+        ":user_id1" => $userId,
+        ":user_id2" => $userId
+    ]);
+
+    $pendingCount = 0;
+    foreach ($pendingStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        if (in_array($row["status"] ?? "", $pendingStatuses, true)) {
             $pendingCount++;
         }
     }
+
 
     /* =====================================
        JSONを返す
