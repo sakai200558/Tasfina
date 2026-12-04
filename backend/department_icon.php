@@ -6,6 +6,12 @@
    department_icon.php
 ======================================== */
 
+/* 余計な出力が画像に混入することを防止 */
+ob_start();
+
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
 session_start();
 
 require_once __DIR__ .
@@ -279,28 +285,53 @@ try {
 
     $file = fopen($filePath, 'rb');
 
-    if ($file === false) {
+    $file = fopen($filePath, 'rb');
 
-        iconError(
-            404,
-            '画像を読み込めませんでした。'
-        );
-    }
+if ($file === false) {
+
+    iconError(
+        404,
+        '画像を読み込めませんでした。'
+    );
+}
+
+/* 画像ファイルのサイズ取得 */
+
+$fileInfo = fstat($file);
+
+/* 余計な出力をすべて削除 */
+
+while (ob_get_level() > 0) {
+
+    ob_end_clean();
+
+}
+
+/* 画像専用レスポンスヘッダー */
+
+header('Content-Type: ' . $mimeType);
+
+header('Content-Disposition: inline');
+
+header('Cache-Control: private, no-store');
+
+header('X-Content-Type-Options: nosniff');
+
+if ($fileInfo !== false) {
 
     header(
-        'Content-Type: ' . $mimeType
+        'Content-Length: ' . $fileInfo['size']
     );
 
-    header(
-        'Content-Disposition: inline'
-    );
+}
 
-    fpassthru($file);
+/* 画像データのみ出力 */
 
-    fclose($file);
+fpassthru($file);
 
-    exit;
+fclose($file);
 
+exit;
 
 } catch (Throwable $e) {
 

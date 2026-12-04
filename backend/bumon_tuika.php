@@ -2,11 +2,16 @@
 
 /* ========================================
    Tasfina 部門追加API
+   bumon_tuika.php
 ======================================== */
 
 session_start();
 
+require_once __DIR__ . '/department_icon_functions.php';
+
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
 
 
 /* ========================================
@@ -32,8 +37,12 @@ $options = [
    JSONレスポンス
 ======================================== */
 
-function respond($success, $message, $status = 200, $data = [])
-{
+function respond(
+    $success,
+    $message,
+    $status = 200,
+    $data = []
+) {
     http_response_code($status);
 
     echo json_encode(
@@ -41,7 +50,8 @@ function respond($success, $message, $status = 200, $data = [])
             'success' => $success,
             'message' => $message
         ], $data),
-        JSON_UNESCAPED_UNICODE
+        JSON_UNESCAPED_UNICODE |
+        JSON_INVALID_UTF8_SUBSTITUTE
     );
 
     exit;
@@ -77,7 +87,7 @@ function parseId($value)
    リクエスト方式確認
 ======================================== */
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
     respond(
         false,
@@ -92,9 +102,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
    ログイン確認
 ======================================== */
 
+$sessionUserId = parseId(
+    $_SESSION['user_id'] ?? null
+);
+
+$groupId = parseId(
+    $_SESSION['group_id'] ?? null
+);
+
 if (
-    empty($_SESSION['user_id']) ||
-    empty($_SESSION['group_id'])
+    $sessionUserId === null ||
+    $groupId === null
 ) {
 
     respond(
@@ -105,40 +123,126 @@ if (
 
 }
 
-$sessionUserId = (int)$_SESSION['user_id'];
-$groupId = (int)$_SESSION['group_id'];
+
+/* ========================================
+   リクエストデータ取得
+
+   application/json
+       デフォルト・プリセットアイコン
+
+   multipart/form-data
+       画像アイコン
+======================================== */
+
+$contentType =
+    $_SERVER['CONTENT_TYPE'] ?? '';
+
+$input = [];
 
 
 /* ========================================
-   JSONデータ取得
+   JSON形式
 ======================================== */
 
-$contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+if (
+    stripos(
+        $contentType,
+        'application/json'
+    ) === 0
+) {
 
-if (stripos($contentType, 'application/json') !== 0) {
+    $input = json_decode(
+        file_get_contents('php://input'),
+        true
+    );
+
+    if (
+        json_last_error() !== JSON_ERROR_NONE ||
+        !is_array($input)
+    ) {
+
+        respond(
+            false,
+            '不正なJSONデータです。',
+            400
+        );
+
+    }
+
+}
+
+
+/* ========================================
+   multipart/form-data形式
+======================================== */
+
+elseif (
+    stripos(
+        $contentType,
+        'multipart/form-data'
+    ) === 0
+) {
+
+    $input = $_POST;
+
+    if (empty($_POST) && empty($_FILES)) {
+
+        respond(
+            false,
+            '送信データが空か、アップロード容量の上限を超えています。',
+            400
+        );
+
+    }
+
+}
+
+
+/* ========================================
+   未対応の送信形式
+======================================== */
+
+else {
 
     respond(
         false,
-        'JSON形式で送信してください。',
+        'JSONまたはmultipart/form-data形式で送信してください。',
         415
     );
 
 }
 
-$input = json_decode(
-    file_get_contents('php://input'),
-    true
-);
+
+/* ========================================
+   CSRFトークン検証
+
+   department_api.php と共通の
+   department_csrf_token を使用
+======================================== */
+
+$sessionToken =
+    $_SESSION['department_csrf_token'] ?? '';
+
+$requestToken =
+    $_SERVER['HTTP_X_CSRF_TOKEN'] ??
+    $input['csrf_token'] ??
+    '';
 
 if (
-    json_last_error() !== JSON_ERROR_NONE ||
-    !is_array($input)
+    !is_string($sessionToken) ||
+    !is_string($requestToken) ||
+    $sessionToken === '' ||
+    $requestToken === '' ||
+    !hash_equals(
+        $sessionToken,
+        $requestToken
+    )
 ) {
 
     respond(
         false,
-        '不正なJSONデータです。',
-        400
+        '不正なリクエストです。画面を再読み込みしてください。',
+        403
     );
 
 }
@@ -175,6 +279,33 @@ $manager =
 
 $members =
     $input['members'] ?? [];
+
+
+/* ========================================
+   multipart形式のメンバー情報を変換
+======================================== */
+
+if (is_string($members)) {
+
+    $members = json_decode(
+        $members,
+        true
+    );
+
+    if (
+        json_last_error() !== JSON_ERROR_NONE ||
+        !is_array($members)
+    ) {
+
+        respond(
+            false,
+            'メンバー情報が不正です。',
+            422
+        );
+
+    }
+
+}
 
 
 /* ========================================
@@ -229,7 +360,9 @@ if (
     $parentDepartment !== 'root'
 ) {
 
-    $parentDeptId = parseId($parentDepartment);
+    $parentDeptId = parseId(
+        $parentDepartment
+    );
 
     if ($parentDeptId === null) {
 
@@ -315,10 +448,55 @@ if ($leaderId !== null) {
 
 }
 
-// 重複を削除
+
+/* ========================================
+   重複したメンバーを削除
+======================================== */
+
 $memberIds = array_values(
     array_unique($memberIds)
 );
+
+
+/* ========================================
+   アイコン設定取得
+======================================== */
+
+$iconType =
+    $input['icon_type'] ?? 'default';
+
+$iconName =
+    $input['icon_name'] ?? null;
+
+$iconColor =
+    $input['icon_color'] ??
+    DEPARTMENT_ICON_DEFAULT_COLOR;
+
+
+/* ========================================
+   アイコン種類の検証
+======================================== */
+
+if (
+    !is_string($iconType) ||
+    !in_array(
+        $iconType,
+        [
+            'default',
+            'preset',
+            'image'
+        ],
+        true
+    )
+) {
+
+    respond(
+        false,
+        'アイコンの種類が正しくありません。',
+        422
+    );
+
+}
 
 
 /* ========================================
@@ -348,6 +526,15 @@ try {
     );
 
 }
+
+
+/* ========================================
+   アップロード画像管理
+
+   登録失敗時に新規画像を削除するため
+======================================== */
+
+$uploadedIconImage = null;
 
 
 /* ========================================
@@ -414,6 +601,8 @@ try {
 
     /* =====================================
        上位部門の存在確認
+
+       上位部門は自グループ内から選択
     ===================================== */
 
     if ($parentDeptId !== null) {
@@ -451,8 +640,10 @@ try {
     /* =====================================
        管理者・メンバーの存在確認
 
-       グループID・権限コードによる
-       選択制限は行わない
+       グループIDによる選択制限は行わない
+
+       別グループのユーザーも
+       部門メンバーとして登録可能
     ===================================== */
 
     $userStmt = $pdo->prepare(
@@ -484,6 +675,33 @@ try {
 
 
     /* =====================================
+       アイコン情報の生成
+
+       default : デフォルトアイコン
+       preset  : プリセットアイコン
+       image   : アップロード画像
+    ===================================== */
+
+    $iconData = prepareDepartmentIcon(
+        [
+            'icon_type' => $iconType,
+            'icon_name' => $iconName,
+            'icon_color' => $iconColor
+        ],
+        $_FILES,
+        null
+    );
+
+
+    /* =====================================
+       保存した画像ファイル名を保持
+    ===================================== */
+
+    $uploadedIconImage =
+        $iconData['icon_image'] ?? null;
+
+
+    /* =====================================
        部門情報を登録
     ===================================== */
 
@@ -495,7 +713,12 @@ try {
             parent_dept_id,
             leader_id,
             user_id,
-            created_at
+            created_at,
+            icon_type,
+            icon_name,
+            icon_color,
+            icon_image,
+            icon_mime_type
         ) VALUES (
             :group_id,
             :dept_name,
@@ -503,7 +726,12 @@ try {
             :parent_dept_id,
             :leader_id,
             NULL,
-            NOW()
+            NOW(),
+            :icon_type,
+            :icon_name,
+            :icon_color,
+            :icon_image,
+            :icon_mime_type
         )
     ";
 
@@ -515,7 +743,22 @@ try {
         ':dept_name' => $name,
         ':description' => $description,
         ':parent_dept_id' => $parentDeptId,
-        ':leader_id' => $leaderId
+        ':leader_id' => $leaderId,
+
+        ':icon_type' =>
+            $iconData['icon_type'],
+
+        ':icon_name' =>
+            $iconData['icon_name'],
+
+        ':icon_color' =>
+            $iconData['icon_color'],
+
+        ':icon_image' =>
+            $iconData['icon_image'],
+
+        ':icon_mime_type' =>
+            $iconData['icon_mime_type']
     ]);
 
 
@@ -528,6 +771,11 @@ try {
 
     /* =====================================
        部門メンバーを登録
+
+       所属情報はdepartment_membersに登録
+
+       department_api.phpがこの情報を使用して
+       所属メンバーの閲覧権限を判定する
     ===================================== */
 
     $memberSql = "
@@ -542,7 +790,9 @@ try {
         )
     ";
 
-    $memberStmt = $pdo->prepare($memberSql);
+    $memberStmt = $pdo->prepare(
+        $memberSql
+    );
 
     foreach ($memberIds as $memberId) {
 
@@ -555,10 +805,50 @@ try {
 
 
     /* =====================================
+       フロントエンド用アイコン情報を生成
+
+       実際の画像保存ファイル名は返さない
+    ===================================== */
+
+    $publicIcon = getDepartmentPublicIcon(
+        array_merge(
+            $iconData,
+            [
+                'dept_id' => $deptId
+            ]
+        )
+    );
+
+
+    /* =====================================
+       登録成功レスポンスの生成
+    ===================================== */
+
+    $responseData = array_merge(
+        [
+            'dept_id' => $deptId,
+            'dept_name' => $name,
+            'group_id' => $groupId,
+            'parent_dept_id' => $parentDeptId,
+            'leader_id' => $leaderId,
+            'member_count' => count($memberIds)
+        ],
+        $publicIcon
+    );
+
+
+    /* =====================================
        登録確定
     ===================================== */
 
     $pdo->commit();
+
+
+    /* =====================================
+       登録成功後は画像を削除しない
+    ===================================== */
+
+    $uploadedIconImage = null;
 
 
     /* =====================================
@@ -569,22 +859,15 @@ try {
         true,
         '部門を正常に登録しました。',
         200,
-        [
-            'dept_id' => $deptId,
-            'dept_name' => $name,
-            'group_id' => $groupId,
-            'parent_dept_id' => $parentDeptId,
-            'leader_id' => $leaderId,
-            'member_count' => count($memberIds)
-        ]
+        $responseData
     );
 
-} catch (Throwable $e) {
 
+/* ========================================
+   入力・アイコン検証エラー
+======================================== */
 
-    /* =====================================
-       登録失敗時の取り消し
-    ===================================== */
+} catch (InvalidArgumentException $e) {
 
     if ($pdo->inTransaction()) {
 
@@ -592,10 +875,59 @@ try {
 
     }
 
+
+    /* 登録失敗時に新規画像を削除 */
+
+    if ($uploadedIconImage !== null) {
+
+        deleteDepartmentIconImage(
+            $uploadedIconImage
+        );
+
+    }
+
+    respond(
+        false,
+        $e->getMessage(),
+        422
+    );
+
+
+/* ========================================
+   その他のエラー
+======================================== */
+
+} catch (Throwable $e) {
+
+    /* データベース登録の取り消し */
+
+    if ($pdo->inTransaction()) {
+
+        $pdo->rollBack();
+
+    }
+
+
+    /* 登録失敗時に新規画像を削除 */
+
+    if ($uploadedIconImage !== null) {
+
+        deleteDepartmentIconImage(
+            $uploadedIconImage
+        );
+
+    }
+
+
+    /* エラーログに記録 */
+
     error_log(
         '部門追加エラー: ' .
         $e->getMessage()
     );
+
+
+    /* エラーレスポンス */
 
     respond(
         false,
